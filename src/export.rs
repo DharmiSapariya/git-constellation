@@ -158,6 +158,7 @@ pub fn render_svg(activity: &Activity, options: &Options, grain: bool) -> Result
     let theme = Theme::for_name(options.theme);
     let art = ArtOptions {
         grain: grain || options.paper_grain,
+        faces: options.faces,
         ..ArtOptions::default()
     };
     Ok(sky_svg(&model, &layout, &theme, &art, options.labels))

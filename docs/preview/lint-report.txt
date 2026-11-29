@@ -23,18 +23,27 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: 0 stars: not a sparse sky
   [pass] sparse sky: width covered: 0 stars: not a sparse sky
 HARD (drawn sky)
-  [pass] SVG size: 39221 bytes (limit 307200)
+  [pass] SVG size: 40854 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 119 url(#id) references, 0 broken
-  [pass] ids are unique: 16 ids, 16 distinct
+  [pass] references resolve: 120 url(#id) references, 0 broken
+  [pass] ids are unique: 23 ids, 23 distinct
   [pass] labels clear of rings: 1 labels, none touch a ring
-  [pass] flares clear of labels: 0 flare arms, none touch a label
+  [pass] flares clear of labels: 1 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 0 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 1 labels, worst 6.38 on "a young sky" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 39221 bytes (want at most 184320)
+  [pass] SVG size (soft): 40854 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.136 (want 0.08-0.30 for a dark theme)
+  [pass] sprites dropped: 0 dropped, 0 drawn
+  [pass] shooting stars dropped: 0 dropped, 0 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 0 dots drawn
+  [pass] extras stay calm: 0 extras: 0 sprites, 0 shooting stars, 0 orbit dots (calm up to 12)
+  [pass] moon face contrast: 4.48:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.138 (want 0.08-0.30 for a dark theme)
   [pass] clipped pixels: 0.00% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 0 stars, 100% of 0 stars at tier 3+ (center 25% brighter than the ring's median)
 
@@ -60,18 +69,27 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: 1 stars: not a sparse sky
   [pass] sparse sky: width covered: 1 stars: not a sparse sky
 HARD (drawn sky)
-  [pass] SVG size: 41557 bytes (limit 307200)
+  [pass] SVG size: 42759 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 122 url(#id) references, 0 broken
-  [pass] ids are unique: 20 ids, 20 distinct
+  [pass] references resolve: 123 url(#id) references, 0 broken
+  [pass] ids are unique: 25 ids, 25 distinct
   [pass] labels clear of rings: 2 labels, none touch a ring
   [pass] flares clear of labels: 0 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 0 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 2 labels, worst 6.20 on "a young sky" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 41557 bytes (want at most 184320)
+  [pass] SVG size (soft): 42759 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.134 (want 0.08-0.30 for a dark theme)
+  [pass] sprites dropped: 0 dropped, 0 drawn
+  [pass] shooting stars dropped: 0 dropped, 0 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 0 dots drawn
+  [pass] extras stay calm: 0 extras: 0 sprites, 0 shooting stars, 0 orbit dots (calm up to 12)
+  [pass] moon face contrast: 4.48:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.137 (want 0.08-0.30 for a dark theme)
   [pass] clipped pixels: 0.00% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 1 stars, 100% of 0 stars at tier 3+ (center 25% brighter than the ring's median)
 
@@ -97,19 +115,28 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: the most distant pair is 247px apart (want at most 300)
   [pass] sparse sky: width covered: 45% of the width (want at least 45%)
 HARD (drawn sky)
-  [pass] SVG size: 53663 bytes (limit 307200)
+  [pass] SVG size: 60478 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 139 url(#id) references, 0 broken
-  [pass] ids are unique: 31 ids, 31 distinct
+  [pass] references resolve: 145 url(#id) references, 0 broken
+  [pass] ids are unique: 48 ids, 48 distinct
   [pass] labels clear of rings: 5 labels, none touch a ring
-  [pass] flares clear of labels: 2 flare arms, none touch a label
+  [pass] flares clear of labels: 33 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 1 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 5 labels, worst 5.33 on "first light" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 53663 bytes (want at most 184320)
+  [pass] SVG size (soft): 60478 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.136 (want 0.08-0.30 for a dark theme)
-  [pass] clipped pixels: 0.01% of pixels are 253+ in every channel (want at most 4%)
+  [pass] sprites dropped: 0 dropped, 1 drawn
+  [pass] shooting stars dropped: 0 dropped, 1 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 2 dots drawn
+  [pass] extras stay calm: 4 extras: 1 sprites, 1 shooting stars, 2 orbit dots (calm up to 12)
+  [pass] moon face contrast: 4.48:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.139 (want 0.08-0.30 for a dark theme)
+  [pass] clipped pixels: 0.02% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 6 stars, 100% of 5 stars at tier 3+ (center 25% brighter than the ring's median)
 
 === medium: 22 stars, 5 constellations, 2 loose, layout try #1, scale 1.00
@@ -134,19 +161,28 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: 22 stars: not a sparse sky
   [pass] sparse sky: width covered: 22 stars: not a sparse sky
 HARD (drawn sky)
-  [pass] SVG size: 75910 bytes (limit 307200)
+  [pass] SVG size: 96502 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 187 url(#id) references, 0 broken
-  [pass] ids are unique: 77 ids, 77 distinct
+  [pass] references resolve: 217 url(#id) references, 0 broken
+  [pass] ids are unique: 131 ids, 131 distinct
   [pass] labels clear of rings: 11 labels, none touch a ring
-  [pass] flares clear of labels: 2 flare arms, none touch a label
+  [pass] flares clear of labels: 156 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 3 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 11 labels, worst 5.51 on "first light" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 75910 bytes (want at most 184320)
+  [pass] SVG size (soft): 96502 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.140 (want 0.08-0.30 for a dark theme)
-  [pass] clipped pixels: 0.02% of pixels are 253+ in every channel (want at most 4%)
+  [pass] sprites dropped: 0 dropped, 3 drawn
+  [pass] shooting stars dropped: 0 dropped, 4 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 17 dots drawn
+  [warn] extras stay calm: 24 extras: 3 sprites, 4 shooting stars, 17 orbit dots (calm up to 12)
+  [pass] moon face contrast: 8.60:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.146 (want 0.08-0.30 for a dark theme)
+  [pass] clipped pixels: 0.03% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 22 stars, 100% of 17 stars at tier 3+ (center 25% brighter than the ring's median)
 
 === large: 60 stars, 5 constellations, 1 loose, layout try #4, scale 0.94
@@ -171,19 +207,28 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: 60 stars: not a sparse sky
   [pass] sparse sky: width covered: 60 stars: not a sparse sky
 HARD (drawn sky)
-  [pass] SVG size: 119134 bytes (limit 307200)
+  [pass] SVG size: 136214 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 305 url(#id) references, 0 broken
-  [pass] ids are unique: 112 ids, 112 distinct
+  [pass] references resolve: 335 url(#id) references, 0 broken
+  [pass] ids are unique: 155 ids, 155 distinct
   [pass] labels clear of rings: 22 labels, none touch a ring
-  [pass] flares clear of labels: 6 flare arms, none touch a label
+  [pass] flares clear of labels: 124 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 3 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 22 labels, worst 7.49 on "first light" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 119134 bytes (want at most 184320)
+  [pass] SVG size (soft): 136214 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.152 (want 0.08-0.30 for a dark theme)
-  [pass] clipped pixels: 0.06% of pixels are 253+ in every channel (want at most 4%)
+  [pass] sprites dropped: 0 dropped, 3 drawn
+  [pass] shooting stars dropped: 0 dropped, 6 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 12 dots drawn
+  [warn] extras stay calm: 21 extras: 3 sprites, 6 shooting stars, 12 orbit dots (calm up to 12)
+  [pass] moon face contrast: 8.60:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.159 (want 0.08-0.30 for a dark theme)
+  [pass] clipped pixels: 0.08% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 60 stars, 100% of 60 stars at tier 3+ (center 25% brighter than the ring's median)
 
 === edge: 13 stars, 2 constellations, 2 loose, layout try #1, scale 1.37
@@ -208,18 +253,27 @@ SOFT (layout)
   [pass] sparse sky: constellations close together: 13 stars: not a sparse sky
   [pass] sparse sky: width covered: 13 stars: not a sparse sky
 HARD (drawn sky)
-  [pass] SVG size: 62180 bytes (limit 307200)
+  [pass] SVG size: 69394 bytes (limit 307200)
   [pass] finite numbers: no NaN or infinity in any attribute
-  [pass] references resolve: 160 url(#id) references, 0 broken
-  [pass] ids are unique: 41 ids, 41 distinct
+  [pass] references resolve: 165 url(#id) references, 0 broken
+  [pass] ids are unique: 54 ids, 54 distinct
   [pass] labels clear of rings: 6 labels, none touch a ring
-  [pass] flares clear of labels: 2 flare arms, none touch a label
+  [pass] flares clear of labels: 95 flare arms, none touch a label
+  [pass] sprites clear of obstacles: 0 sprites, none touch anything
+  [pass] shooting stars clear of obstacles: no streak touches a star, label, the title, the moon or a sprite
+  [pass] orbit moons clear: no orbit moon sits on a label, the title, the moon or another star
+  [pass] moon area holds only the moon: nothing but the moon is inside its reserved circle
   [pass] text contrast: 6 labels, worst 6.64 on "first light" (want at least 4.5)
 SOFT (drawn sky)
-  [pass] SVG size (soft): 62180 bytes (want at most 184320)
+  [pass] SVG size (soft): 69394 bytes (want at most 184320)
   [pass] constellation lines too short to draw: 0 skipped
   [pass] labels without a clean spot: 0 dropped
-  [pass] picture brightness (gamma-encoded mean luma): 0.140 (want 0.08-0.30 for a dark theme)
-  [pass] clipped pixels: 0.02% of pixels are 253+ in every channel (want at most 4%)
+  [pass] sprites dropped: 0 dropped, 0 drawn
+  [pass] shooting stars dropped: 0 dropped, 0 drawn
+  [pass] orbit-moon sets skipped: 0 skipped, 4 dots drawn
+  [pass] extras stay calm: 4 extras: 0 sprites, 0 shooting stars, 4 orbit dots (calm up to 12)
+  [pass] moon face contrast: 8.60:1 (report only)
+  [pass] picture brightness (gamma-encoded mean luma): 0.144 (want 0.08-0.30 for a dark theme)
+  [pass] clipped pixels: 0.04% of pixels are 253+ in every channel (want at most 4%)
   [pass] stars stand out: 100% of 13 stars, 100% of 12 stars at tier 3+ (center 25% brighter than the ring's median)
 

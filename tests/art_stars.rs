@@ -154,8 +154,17 @@ fn rings_belong_to_founding_fresh_and_borrowed_stars_only() {
         for (star, line) in model.stars.iter().zip(star_lines(&svg)) {
             let fresh_ring = !star.founding && star.fresh && !star.dormant;
             let expected = usize::from(star.founding || fresh_ring) + usize::from(star.borrowed);
+            // A faced star's smile is also an unfilled path: look at the star without its face.
+            let without_face = match line.find("<g class=\"star-face\">") {
+                Some(at) => format!(
+                    "{}{}",
+                    &line[..at],
+                    &line[at + line[at..].find("</g>").unwrap() + 4..]
+                ),
+                None => line.to_string(),
+            };
             assert_eq!(
-                line.matches("fill=\"none\"").count(),
+                without_face.matches("fill=\"none\"").count(),
                 expected,
                 "{}",
                 star.repo

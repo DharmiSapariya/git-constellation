@@ -7,6 +7,7 @@ use crate::model::{Point, SkyModel, Star};
 use crate::svg::{self, Stop, SvgBuilder, Units, fmt};
 use crate::theme::{Rgb, Theme, mix, parse_hex};
 
+use super::faces::{face_stars, star_face};
 use super::layer_rng;
 use super::star_parts::{body_markup, flare_gradient, wants_flare};
 
@@ -169,6 +170,8 @@ struct Scene<'a> {
     theme: &'a Theme,
     flare_id: Option<&'a str>,
     labels: &'a [Rect],
+    /// The stars that wear a face (empty when faces are off).
+    faced: &'a [usize],
 }
 
 /// Everything for one star, as one `<g id="star-N">`.
@@ -248,6 +251,10 @@ fn star_group(
         inner.push_str(&flare);
     }
 
+    if scene.faced.contains(&index) {
+        inner.push_str(&star_face(theme, star, at));
+    }
+
     // 5 and 6. Rings.
     inner.push_str(&ring_markup(theme, star, at, &palette));
     svg::tag("g", &[("id", format!("star-{index}"))], Some(&inner))
@@ -261,7 +268,9 @@ pub fn draw_stars(
     model: &SkyModel,
     positions: &[Point],
     labels: &[Rect],
+    faces: bool,
 ) {
+    let faced = if faces { face_stars(model) } else { Vec::new() };
     let turns = rotations(model.seed, model.stars.len());
     let mut cache = GradientCache::new();
     let needs_flare = theme.is_dark && model.stars.iter().any(wants_flare);
@@ -270,6 +279,7 @@ pub fn draw_stars(
         theme,
         flare_id: flare_id.as_deref(),
         labels,
+        faced: &faced,
     };
     b.group(&[("id", "stars".to_string())], |g| {
         for (i, star) in model.stars.iter().enumerate() {

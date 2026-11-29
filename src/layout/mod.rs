@@ -6,6 +6,7 @@
 
 pub mod anchors;
 pub mod debug;
+pub mod free_space;
 pub mod geometry;
 pub mod labels;
 pub mod lines;

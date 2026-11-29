@@ -9,6 +9,7 @@ pub mod anim;
 pub mod art;
 pub mod card;
 pub mod cli;
+pub mod color;
 pub mod config;
 pub mod export;
 pub mod fetch;

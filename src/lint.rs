@@ -3,12 +3,17 @@
 //! Hard checks must pass. Soft checks report warnings with numbers. Checks
 //! that need drawn output (contrast, file size, luminance) arrive with the art.
 
+mod characters;
 mod composition;
 mod report;
 mod rings;
 mod sky;
 mod soft;
 
+pub use characters::{
+    EXTRAS_WARN_ABOVE, hard_checks as character_hard_checks, orbit_dots, shooting_streaks,
+    soft_checks as character_soft_checks, sprite_centers,
+};
 pub use composition::{Composition, measure as measure_composition};
 pub use report::{Check, LintReport};
 pub use rings::{flare_boxes, ring_flare_checks, ring_radius};

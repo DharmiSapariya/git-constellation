@@ -98,7 +98,7 @@ fn every_constellation_is_a_titled_group_and_every_drawn_edge_is_two_paths() {
         let theme = Theme::for_name(name);
         for fixture in ["tiny", "small", "medium", "large", "edge"] {
             let (model, layout) = planned(fixture, &options);
-            let (svg, skipped) = sky_svg_with_stats(
+            let (svg, stats) = sky_svg_with_stats(
                 &model,
                 &layout,
                 &theme,
@@ -119,7 +119,7 @@ fn every_constellation_is_a_titled_group_and_every_drawn_edge_is_two_paths() {
             let edges: usize = layout.constellations.iter().map(|c| c.edges.len()).sum();
             assert_eq!(
                 layer.matches("<path").count(),
-                2 * (edges - skipped),
+                2 * (edges - stats.lines_skipped),
                 "{name:?} {fixture}: a glow and a line per drawn edge"
             );
         }
@@ -198,7 +198,7 @@ fn no_line_is_too_short_to_draw_on_any_fixture() {
         let theme = Theme::for_name(name);
         for fixture in common::FIXTURES {
             let (model, layout) = planned(fixture, &options);
-            let (_, skipped) = sky_svg_with_stats(
+            let (_, stats) = sky_svg_with_stats(
                 &model,
                 &layout,
                 &theme,
@@ -206,8 +206,8 @@ fn no_line_is_too_short_to_draw_on_any_fixture() {
                 LabelMode::Major,
             );
             assert_eq!(
-                skipped, 0,
-                "{name:?} {fixture}: {skipped} edges skipped as too short"
+                stats.lines_skipped, 0,
+                "{name:?} {fixture}: edges skipped as too short"
             );
         }
     }

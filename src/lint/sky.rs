@@ -123,13 +123,13 @@ pub fn svg_hard_checks(svg: &str) -> Vec<Check> {
     ]
 }
 
-fn pixmap_of(png: &[u8]) -> Result<tiny_skia::Pixmap, SkyError> {
+pub(super) fn pixmap_of(png: &[u8]) -> Result<tiny_skia::Pixmap, SkyError> {
     tiny_skia::Pixmap::decode_png(png)
         .map_err(|e| SkyError::Render(format!("the PNG could not be read for linting: {e}")))
 }
 
 /// The mean color of the pixels inside `rect` (clipped to the picture).
-fn mean_color(pixmap: &tiny_skia::Pixmap, rect: &Rect) -> Option<(f64, f64, f64)> {
+pub(super) fn mean_color(pixmap: &tiny_skia::Pixmap, rect: &Rect) -> Option<(f64, f64, f64)> {
     let (w, h) = (i64::from(pixmap.width()), i64::from(pixmap.height()));
     let (x0, x1) = (
         (rect.x0.floor() as i64).max(0),
@@ -156,7 +156,7 @@ fn mean_color(pixmap: &tiny_skia::Pixmap, rect: &Rect) -> Option<(f64, f64, f64)
     Some((r / n, g / n, b / n))
 }
 
-fn to_rgb(color: (f64, f64, f64)) -> Rgb {
+pub(super) fn to_rgb(color: (f64, f64, f64)) -> Rgb {
     let byte = |v: f64| v.round().clamp(0.0, 255.0) as u8;
     Rgb {
         r: byte(color.0),
@@ -332,9 +332,11 @@ pub fn drawn_checks(
     art: &ArtOptions,
     mode: LabelMode,
 ) -> Result<DrawnChecks, SkyError> {
-    let (svg, skipped) = sky_svg_with_stats(model, layout, theme, art, mode);
+    let (svg, stats) = sky_svg_with_stats(model, layout, theme, art, mode);
+    let skipped = stats.lines_skipped;
     let mut hard = svg_hard_checks(&svg);
     hard.extend(super::ring_flare_checks(&svg, model, layout, mode));
+    hard.extend(super::characters::hard_checks(&svg, model, layout, mode));
     hard.push(text_contrast_check(model, layout, theme, art, mode)?);
 
     let png = svg_to_png(&svg, 1.0)?;
@@ -355,6 +357,9 @@ pub fn drawn_checks(
             format!("{} dropped", layout.dropped_labels),
         ),
     ];
+    soft.extend(super::characters::soft_checks(
+        model, layout, theme, art, mode, &stats,
+    )?);
     soft.extend(super::pixel_checks(&png, theme.is_dark)?);
     let seen = star_visibility(&png, model, layout, theme.is_dark)?;
     soft.push(check(

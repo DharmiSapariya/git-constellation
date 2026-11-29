@@ -62,7 +62,10 @@ fn the_layers_come_in_back_to_front_order() {
             LabelMode::Major,
         );
         let mut last = 0;
-        for id in ["bg", "dust", "milkyway", "lines", "stars", "labels", "hud"] {
+        for id in [
+            "bg", "dust", "milkyway", "lines", "stars", "moons", "sprites", "shooting", "labels",
+            "hud",
+        ] {
             let at = svg
                 .find(&format!("<g id=\"{id}\""))
                 .unwrap_or_else(|| panic!("{name:?}: no {id} layer"));

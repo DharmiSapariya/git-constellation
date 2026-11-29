@@ -6,6 +6,7 @@ use crate::svg::{self, SvgBuilder, fmt};
 use crate::theme::{Theme, sky_color_at};
 
 use super::labels::{ROUNDED_STACK, TextStyle, text_with_halo};
+use super::moon::draw_moon;
 use super::stars::sparkle_path;
 
 /// The sparkle icon: where it sits and the star radius it is drawn with.
@@ -68,8 +69,9 @@ pub fn subtitle_text(model: &SkyModel) -> String {
     .join(SUBTITLE_SEPARATOR)
 }
 
-/// Draw the `hud` layer.
-pub fn draw_hud(b: &mut SvgBuilder, theme: &Theme, model: &SkyModel) {
+/// Draw the `hud` layer: the sparkle icon, and (with text) the title and the stats line.
+/// `faces` decides whether the moon character wears a face.
+pub fn draw_hud(b: &mut SvgBuilder, theme: &Theme, model: &SkyModel, faces: bool, with_text: bool) {
     let height = b.height();
     let halo = sky_color_at(theme, TITLE_POS.1, height).to_hex();
     let title_style = TextStyle {
@@ -93,24 +95,27 @@ pub fn draw_hud(b: &mut SvgBuilder, theme: &Theme, model: &SkyModel) {
                 ),
             ],
         ));
-        let title = title_text(&display_username(&model.username));
-        g.add(&text_with_halo(
-            TITLE_POS.0,
-            TITLE_POS.1,
-            &title,
-            &title_style,
-            &halo,
-        ));
-        g.add(&svg::text(
-            SUBTITLE_POS.0,
-            SUBTITLE_POS.1,
-            &subtitle_text(model),
-            &[
-                ("font-family", ROUNDED_STACK.to_string()),
-                ("font-size", fmt(SUBTITLE_SIZE)),
-                ("fill", theme.text_dim.to_string()),
-                ("opacity", fmt(SUBTITLE_OPACITY)),
-            ],
-        ));
+        if with_text {
+            let title = title_text(&display_username(&model.username));
+            g.add(&text_with_halo(
+                TITLE_POS.0,
+                TITLE_POS.1,
+                &title,
+                &title_style,
+                &halo,
+            ));
+            g.add(&svg::text(
+                SUBTITLE_POS.0,
+                SUBTITLE_POS.1,
+                &subtitle_text(model),
+                &[
+                    ("font-family", ROUNDED_STACK.to_string()),
+                    ("font-size", fmt(SUBTITLE_SIZE)),
+                    ("fill", theme.text_dim.to_string()),
+                    ("opacity", fmt(SUBTITLE_OPACITY)),
+                ],
+            ));
+        }
+        draw_moon(g, theme, &model.moon, faces, with_text);
     });
 }

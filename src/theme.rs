@@ -6,76 +6,7 @@ use crate::model::{LanguageKey, ThemeName};
 // Color helpers
 // ---------------------------------------------------------------------------
 
-/// A color is not `#rrggbb`.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ColorError {
-    #[error("`{0}` is not a color like #rrggbb")]
-    Bad(String),
-}
-
-/// An 8-bit sRGB color.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Rgb {
-    pub r: u8,
-    pub g: u8,
-    pub b: u8,
-}
-
-impl Rgb {
-    pub fn to_hex(self) -> String {
-        format!("#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
-    }
-}
-
-/// Parse `#rrggbb` (any case).
-pub fn parse_hex(text: &str) -> Result<Rgb, ColorError> {
-    let bad = || ColorError::Bad(text.to_string());
-    let digits = text.strip_prefix('#').ok_or_else(bad)?;
-    if digits.len() != 6 || !digits.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err(bad());
-    }
-    let channel = |i: usize| u8::from_str_radix(&digits[i..i + 2], 16).map_err(|_| bad());
-    Ok(Rgb {
-        r: channel(0)?,
-        g: channel(2)?,
-        b: channel(4)?,
-    })
-}
-
-/// Blend `a` toward `b` by `t` (0 gives `a`, 1 gives `b`; `t` is clamped).
-pub fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
-    let t = if t.is_finite() {
-        t.clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    let blend = |x: u8, y: u8| (f64::from(x) + (f64::from(y) - f64::from(x)) * t).round() as u8;
-    Rgb {
-        r: blend(a.r, b.r),
-        g: blend(a.g, b.g),
-        b: blend(a.b, b.b),
-    }
-}
-
-/// Luma on the gamma-encoded 0..255 values, scaled to 0..1. This is what the
-/// "how bright is the picture" check uses. It is NOT linearized: a night sky
-/// measured in linear light is about 0.01 and would falsely fail.
-pub fn luma(c: Rgb) -> f64 {
-    (0.2126 * f64::from(c.r) + 0.7152 * f64::from(c.g) + 0.0722 * f64::from(c.b)) / 255.0
-}
-
-/// WCAG relative luminance (linearized), used for contrast ratios.
-pub fn relative_luminance(c: Rgb) -> f64 {
-    let linear = |v: u8| {
-        let s = f64::from(v) / 255.0;
-        if s <= 0.04045 {
-            s / 12.92
-        } else {
-            ((s + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
-}
+pub use crate::color::{ColorError, Rgb, contrast_ratio, luma, mix, parse_hex, relative_luminance};
 
 /// Where the sky's middle color sits on the vertical gradient (a share of the height).
 pub const SKY_MID_STOP: f64 = 0.55;
@@ -107,16 +38,6 @@ pub fn sky_color_at(theme: &Theme, y: f64, height: f64) -> Rgb {
         )
     }
 }
-
-/// WCAG contrast ratio, 1.0 to 21.0, whichever color is lighter.
-pub fn contrast_ratio(a: Rgb, b: Rgb) -> f64 {
-    let (la, lb) = (relative_luminance(a), relative_luminance(b));
-    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
-}
-
-// ---------------------------------------------------------------------------
-// Themes
-// ---------------------------------------------------------------------------
 
 /// How the sky's soft color clouds are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,6 +86,12 @@ pub struct Theme {
     pub ink: &'static str,
     /// The warm accent for small highlights (the HUD sparkle). Ink on light themes.
     pub accent: &'static str,
+    /// The lit part of the moon.
+    pub moon_lit: &'static str,
+    /// Cheek color for every face (moon, stars, sprites). Neutral gray on mono.
+    pub blush: &'static str,
+    /// The body color of the little star sprites.
+    pub sprite: &'static str,
     pub dust_color: &'static str,
     pub dust_tint: &'static str,
     /// The four dust opacity buckets, faintest first.
@@ -196,6 +123,9 @@ impl Theme {
                 text_dim: "#aab2e0",
                 ink: "#1a1633",
                 accent: "#ffe08a",
+                moon_lit: "#f4f1ff",
+                blush: "#ff9bb5",
+                sprite: "#ffe9a8",
                 dust_color: "#e6e9ff",
                 dust_tint: "#bfa8ff",
                 dust_opacities: NIGHT_DUST,
@@ -222,6 +152,9 @@ impl Theme {
                 text_dim: "#f9dfeb",
                 ink: "#2a1238",
                 accent: "#ffe08a",
+                moon_lit: "#f4f1ff",
+                blush: "#ff9bb5",
+                sprite: "#ffe9a8",
                 dust_color: "#fff1f6",
                 dust_tint: "#ffc9dd",
                 dust_opacities: NIGHT_DUST,
@@ -245,6 +178,9 @@ impl Theme {
                 text_dim: "#a9d9cc",
                 ink: "#0a1a22",
                 accent: "#ffe08a",
+                moon_lit: "#f4f1ff",
+                blush: "#ff9bb5",
+                sprite: "#ffe9a8",
                 dust_color: "#e9fff9",
                 dust_tint: "#a8ffe6",
                 dust_opacities: NIGHT_DUST,
@@ -268,6 +204,9 @@ impl Theme {
                 text_dim: "#f8d8e8",
                 ink: "#2a1038",
                 accent: "#ffe08a",
+                moon_lit: "#f4f1ff",
+                blush: "#ff9bb5",
+                sprite: "#ffe9a8",
                 dust_color: "#fff0f7",
                 dust_tint: "#ffd0e6",
                 dust_opacities: NIGHT_DUST,
@@ -292,6 +231,9 @@ impl Theme {
                 text_dim: "#4f4968",
                 ink: "#3a3350",
                 accent: "#3a3350",
+                moon_lit: "#fffaf0",
+                blush: "#ff9bb5",
+                sprite: "#f5c76b",
                 dust_color: "#3a3350",
                 dust_tint: "#6e6788",
                 dust_opacities: INK_DUST,
@@ -324,6 +266,9 @@ impl Theme {
                 text_dim: "#b5b5b5",
                 ink: "#111111",
                 accent: "#f2f2f2",
+                moon_lit: "#f2f2f2",
+                blush: "#c8c8c8",
+                sprite: "#f2f2f2",
                 dust_color: "#f2f2f2",
                 dust_tint: "#d9d9d9",
                 dust_opacities: NIGHT_DUST,
@@ -347,6 +292,9 @@ impl Theme {
                 text_dim: "#555555",
                 ink: "#111111",
                 accent: "#111111",
+                moon_lit: "#ffffff",
+                blush: "#9a9a9a",
+                sprite: "#ffffff",
                 dust_color: "#111111",
                 dust_tint: "#555555",
                 dust_opacities: INK_DUST,

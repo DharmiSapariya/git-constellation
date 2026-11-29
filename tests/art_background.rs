@@ -525,6 +525,7 @@ fn a_custom_canvas_size_scales_the_art() {
             width: 600.0,
             height: 300.0,
             grain: false,
+            faces: true,
         },
         &[],
     );
