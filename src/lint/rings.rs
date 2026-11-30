@@ -63,7 +63,7 @@ pub fn flare_boxes(svg: &str) -> Vec<Rect> {
             .split_whitespace()
             .filter_map(|t| t.parse().ok())
             .collect();
-        for segment in numbers.chunks_exact(4) {
+        for segment in numbers.as_chunks::<4>().0 {
             boxes.push(Rect {
                 x0: segment[0].min(segment[2]) - STROKE_HALF,
                 y0: segment[1].min(segment[3]) - STROKE_HALF,

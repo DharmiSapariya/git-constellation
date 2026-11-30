@@ -230,14 +230,27 @@ fn name_listed(list: &[String], name: &str) -> bool {
     list.iter().any(|item| item.eq_ignore_ascii_case(name))
 }
 
-/// Pick which repos become stars. Exclusions beat inclusions.
-pub fn select_stars(activity: &Activity, options: &Options, today: NaiveDate) -> Selection {
+pub(crate) fn filtered(repo: &Repo, options: &Options) -> Option<&'static str> {
+    if name_listed(&options.exclude, &repo.name) {
+        Some("excluded")
+    } else if !options.include.is_empty() && !name_listed(&options.include, &repo.name) {
+        Some("outside_include")
+    } else if repo.is_fork && !options.include_forks {
+        Some("fork_disabled")
+    } else {
+        None
+    }
+}
+
+pub(crate) fn ranked<'a>(
+    activity: &'a Activity,
+    options: &Options,
+    today: NaiveDate,
+) -> Vec<(&'a Repo, Star)> {
     let mut eligible: Vec<(&Repo, Star)> = activity
         .repos
         .iter()
-        .filter(|repo| !name_listed(&options.exclude, &repo.name))
-        .filter(|repo| options.include.is_empty() || name_listed(&options.include, &repo.name))
-        .filter(|repo| !repo.is_fork || options.include_forks)
+        .filter(|repo| filtered(repo, options).is_none())
         .map(|repo| (repo, star_for_repo(repo, today)))
         .collect();
 
@@ -248,6 +261,12 @@ pub fn select_stars(activity: &Activity, options: &Options, today: NaiveDate) ->
             .then_with(|| a.0.name.cmp(&b.0.name))
     });
 
+    eligible
+}
+
+/// Pick which repos become stars. Exclusions beat inclusions.
+pub fn select_stars(activity: &Activity, options: &Options, today: NaiveDate) -> Selection {
+    let mut eligible = ranked(activity, options, today);
     let cap = options.max_stars.min(MAX_STARS);
     let overflow_count = eligible.len().saturating_sub(cap);
     eligible.truncate(cap);

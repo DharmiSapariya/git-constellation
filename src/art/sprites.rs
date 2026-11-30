@@ -130,6 +130,16 @@ pub fn draw_sprites(
     faces: bool,
 ) -> (usize, usize) {
     let spots = place_sprites(model, layout, free);
+    draw_placed(b, theme, model, &spots, faces)
+}
+
+pub(super) fn draw_placed(
+    b: &mut SvgBuilder,
+    theme: &Theme,
+    model: &SkyModel,
+    spots: &[Option<Point>],
+    faces: bool,
+) -> (usize, usize) {
     let halo_id = b.new_id("sprite-halo");
     let glow_id = b.new_id("sprite-glow");
     if spots.iter().any(Option::is_some) {
@@ -156,7 +166,7 @@ pub fn draw_sprites(
     }
     let mut drawn = 0;
     b.group(&[("id", "sprites".to_string())], |g| {
-        for (k, (&achievement, spot)) in model.sprites.iter().zip(&spots).enumerate() {
+        for (k, (&achievement, spot)) in model.sprites.iter().zip(spots).enumerate() {
             let Some(at) = spot else {
                 continue;
             };

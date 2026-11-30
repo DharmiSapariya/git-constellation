@@ -47,7 +47,7 @@ pub struct GlobalArgs {
     /// Draw no faces on the moon and other characters
     #[arg(long, global = true)]
     pub no_faces: bool,
-    /// Render with no animation at all
+    /// Write a still SVG or a single-frame GIF
     // `static` is a Rust keyword, so the field is named differently.
     #[arg(long = "static", global = true)]
     pub static_mode: bool,
@@ -87,19 +87,43 @@ fn parse_date(text: &str) -> Result<NaiveDate, String> {
         .map_err(|_| format!("`{text}` is not a date. Use the form YYYY-MM-DD, like 2026-11-14."))
 }
 
+pub fn owner_name(s: &str) -> Result<String, String> {
+    if s.is_empty()
+        || s.len() > 39
+        || s.starts_with('-')
+        || s.ends_with('-')
+        || s.contains("--")
+        || !s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    {
+        Err("expected a GitHub user login".into())
+    } else {
+        Ok(s.to_owned())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Args)]
+#[group(required = true, multiple = false)]
+pub struct Source {
+    /// GitHub user whose public activity to acquire
+    #[arg(value_parser=owner_name)]
+    pub owner: Option<String>,
+    /// Read a saved Activity snapshot offline
+    #[arg(long, value_name = "FILE")]
+    pub from_file: Option<PathBuf>,
+}
+
 /// What `constel render` needs.
 #[derive(Debug, Clone, PartialEq, Args)]
 pub struct RenderArgs {
-    /// The activity JSON file to draw
-    #[arg(long, value_name = "ACTIVITY.json")]
-    pub from_file: PathBuf,
-    /// Where to write the picture (default: constellation.svg or .png)
+    #[command(flatten)]
+    pub source: Source,
+    /// Where to write the picture (default: constellation.svg, .png or .gif)
     #[arg(long, value_name = "PATH")]
     pub out: Option<PathBuf>,
-    /// svg or png
+    /// svg, png or gif (a six-second loop)
     #[arg(long, value_name = "FORMAT", default_value = "svg")]
     pub format: Format,
-    /// Zoom for PNG output (2 doubles the size)
+    /// Zoom for PNG and GIF output (2 doubles the size)
     #[arg(long, value_name = "N", default_value_t = 1.0)]
     pub scale: f32,
     /// Add film grain to the background
@@ -107,49 +131,93 @@ pub struct RenderArgs {
     pub paper_grain: bool,
 }
 
-/// Every subcommand `constel` will have once all milestones are done.
-#[derive(Debug, PartialEq, Subcommand)]
-pub enum Command {
-    /// Render the sky as SVG or PNG
-    Render(RenderArgs),
-    /// Render a year of the sky forming as an animated GIF
-    Timelapse,
-    /// Render a 1200x630 social share card
-    Card,
-    /// Print a cozy terminal summary of the sky
-    Stats,
-    /// Explain why one repository's star looks the way it does
-    Explain {
-        /// Name of the repository to explain
-        repo: String,
-    },
-    /// Serve the sky on localhost and reload it when files change
-    Preview,
-    /// Write a sample config and workflow into the current directory
-    Init,
+#[derive(Debug, PartialEq, Args)]
+pub struct ReportArgs {
+    #[command(flatten)]
+    pub source: Source,
+    /// Emit a single JSON document.
+    #[arg(long)]
+    pub json: bool,
 }
 
-impl Command {
-    /// The name the user types on the command line.
-    pub fn name(&self) -> &'static str {
-        match self {
-            Command::Render(_) => "render",
-            Command::Timelapse => "timelapse",
-            Command::Card => "card",
-            Command::Stats => "stats",
-            Command::Explain { .. } => "explain",
-            Command::Preview => "preview",
-            Command::Init => "init",
-        }
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
+pub enum CardFormat {
+    Png,
+    Svg,
+}
+
+fn repo_name(s: &str) -> Result<String, String> {
+    let parts: Vec<_> = s.split('/').collect();
+    if parts.len() > 2 || parts.iter().any(|v| v.trim().is_empty()) {
+        Err("use REPO or OWNER/REPO".into())
+    } else {
+        Ok(s.to_owned())
     }
 }
 
-/// The friendly message shown until a command is implemented.
-pub fn not_built_yet(command: &Command) -> String {
-    format!(
-        "`constel {}` isn't built yet. It arrives in a later milestone of git-constellation.",
-        command.name()
-    )
+#[derive(Debug, PartialEq, Subcommand)]
+pub enum Command {
+    /// Save a public GitHub user snapshot
+    Fetch {
+        #[arg(value_parser=owner_name)]
+        owner: String,
+        #[arg(long, default_value = "activity.json")]
+        out: PathBuf,
+    },
+    /// Render the sky as SVG, PNG or GIF
+    Render(RenderArgs),
+    /// Reconstruct a dated GIF using known commit history and snapshot popularity.
+    ///
+    /// Earlier frames hold stars, forks, languages and archive state fixed. Missing
+    /// daily commit history contributes zero known commits. Undated recent PR and
+    /// closed-issue totals appear only on the snapshot date.
+    Timelapse {
+        #[command(flatten)]
+        source: Source,
+        #[arg(long, default_value = "constellation-year.gif")]
+        out: PathBuf,
+        #[arg(long,default_value_t=24,value_parser=clap::value_parser!(u32).range(2..=50))]
+        frames: u32,
+        #[arg(long, default_value_t = 1.0)]
+        scale: f32,
+    },
+    /// Render a static 1200 × 630 social card
+    Card {
+        #[command(flatten)]
+        source: Source,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "png")]
+        format: CardFormat,
+        #[arg(long, default_value_t = 1.0)]
+        scale: f32,
+    },
+    /// Summarize the final planned sky
+    Stats(ReportArgs),
+    /// Explain the score and selection of REPO or OWNER/REPO
+    Explain {
+        #[arg(value_parser=repo_name)]
+        repo: String,
+        #[arg(long)]
+        from_file: Option<PathBuf>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Serve a local sky and refresh it when the snapshot or config changes
+    Preview {
+        #[arg(long)]
+        from_file: PathBuf,
+        #[arg(long, default_value_t = 8000)]
+        port: u16,
+    },
+    /// Create a starter snapshot, config and manual workflow
+    Init {
+        /// Generate a scheduled profile workflow and README embed
+        #[arg(long)]
+        profile: bool,
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+    },
 }
 
 #[cfg(test)]
@@ -164,33 +232,12 @@ mod tests {
 
     #[test]
     fn every_subcommand_parses() {
-        let cases = [
-            (
-                vec!["render", "--from-file", "a.json"],
-                Command::Render(RenderArgs {
-                    from_file: PathBuf::from("a.json"),
-                    out: None,
-                    format: Format::Svg,
-                    scale: 1.0,
-                    paper_grain: false,
-                }),
-            ),
-            (vec!["timelapse"], Command::Timelapse),
-            (vec!["card"], Command::Card),
-            (vec!["stats"], Command::Stats),
-            (
-                vec!["explain", "my-repo"],
-                Command::Explain {
-                    repo: "my-repo".to_string(),
-                },
-            ),
-            (vec!["preview"], Command::Preview),
-            (vec!["init"], Command::Init),
-        ];
-        for (args, expected) in cases {
-            let cli = parse(&args).expect("subcommand should parse");
-            assert_eq!(cli.command, expected);
+        for name in ["render", "stats", "card", "timelapse", "preview"] {
+            assert!(parse(&[name, "--from-file", "a.json"]).is_ok());
+            assert!(parse(&[name]).is_err());
         }
+        assert!(parse(&["explain", "abc", "--from-file", "a.json"]).is_ok());
+        assert!(parse(&["init"]).is_ok());
     }
 
     #[test]
@@ -216,6 +263,8 @@ mod tests {
     fn all_global_flags_become_overrides() {
         let cli = parse(&[
             "stats",
+            "--from-file",
+            "a.json",
             "--config",
             "my.toml",
             "--date",
@@ -300,12 +349,5 @@ mod tests {
     #[test]
     fn clap_definition_is_internally_consistent() {
         Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn not_built_message_names_the_command() {
-        let message = not_built_yet(&Command::Stats);
-        assert!(message.contains("constel stats"));
-        assert!(message.contains("isn't built yet"));
     }
 }

@@ -13,6 +13,8 @@ pub mod color;
 pub mod config;
 pub mod export;
 pub mod fetch;
+pub mod files;
+pub mod init;
 pub mod layout;
 pub mod lint;
 pub mod model;
@@ -34,6 +36,8 @@ use rules::AchievementFacts;
 /// Every error the library can return. Messages say what happened and what to do.
 #[derive(Debug, thiserror::Error)]
 pub enum SkyError {
+    #[error("GitHub acquisition failed: {0}")]
+    Fetch(String),
     /// A problem in a config file; names the file and, where possible, the key.
     #[error("{file}: {message}")]
     Config { file: String, message: String },
@@ -149,6 +153,14 @@ pub fn lower_star_cap(cap: usize) -> Option<usize> {
 /// Build the model and lay it out. If the sky is too crowded, lower the star
 /// cap (the extra repos become dust) and try again, as Section 5.1 asks.
 pub fn plan_sky(activity: &Activity, options: &Options) -> Result<(SkyModel, Layout), SkyError> {
+    plan_with_layout(activity, options, layout::compute)
+}
+
+fn plan_with_layout(
+    activity: &Activity,
+    options: &Options,
+    mut compute: impl FnMut(&SkyModel, &Options) -> Result<Layout, SkyError>,
+) -> Result<(SkyModel, Layout), SkyError> {
     let mut cap = options.max_stars.min(rules::MAX_STARS);
     let mut lowered = false;
     loop {
@@ -157,7 +169,7 @@ pub fn plan_sky(activity: &Activity, options: &Options) -> Result<(SkyModel, Lay
             ..options.clone()
         };
         let model = build_sky(activity, &trial)?;
-        match layout::compute(&model, &trial) {
+        match compute(&model, &trial) {
             Ok(mut layout) => {
                 layout.star_cap = lowered.then_some(cap);
                 return Ok((model, layout));

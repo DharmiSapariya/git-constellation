@@ -1,3 +1,5 @@
+> Historical design notes. Current usage and data coverage are in [Getting started](getting-started.md).
+
 # Design notes
 
 More notes are coming in Milestone 10. This page lists, for now, **where the implementation

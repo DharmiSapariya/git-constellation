@@ -1,7 +1,40 @@
 name: git-constellation
-description: Regenerate your GitHub night-sky picture (placeholder until Milestone 10).
+description: Render three profile skies from one public account or saved snapshot on Ubuntu.
+inputs:
+  account:
+    description: GitHub personal account (exclusive with snapshot)
+    default: ''
+  snapshot:
+    description: Workspace-relative activity JSON (exclusive with account)
+    default: ''
+  token:
+    description: Public GitHub read credential for live mode
+    default: ''
+  config:
+    description: Optional workspace-relative TOML file
+    default: ''
+  output:
+    description: Dedicated workspace-relative image directory
+    default: constellation
+outputs:
+  dark:
+    description: Dark SVG path
+    value: ${{ steps.generate.outputs.dark }}
+  light:
+    description: Light SVG path
+    value: ${{ steps.generate.outputs.light }}
+  still:
+    description: Static SVG path
+    value: ${{ steps.generate.outputs.still }}
 runs:
   using: composite
   steps:
-    - run: echo "git-constellation action is not built yet."
+    - id: generate
       shell: bash
+      env:
+        SKY_ACCOUNT: ${{ inputs.account }}
+        SKY_SNAPSHOT: ${{ inputs.snapshot }}
+        SKY_TOKEN: ${{ inputs.token }}
+        SKY_CONFIG: ${{ inputs.config }}
+        SKY_OUTPUT: ${{ inputs.output }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/profile.py"

@@ -271,10 +271,10 @@ pub fn star_visibility(
         let mut block = Vec::new();
         for dy in -sample..=sample {
             for dx in -sample..=sample {
-                if dark || dx * dx + dy * dy <= sample * sample {
-                    if let Some(v) = luma_at(cx + dx, cy + dy) {
-                        block.push(v);
-                    }
+                if (dark || dx * dx + dy * dy <= sample * sample)
+                    && let Some(v) = luma_at(cx + dx, cy + dy)
+                {
+                    block.push(v);
                 }
             }
         }
@@ -287,10 +287,10 @@ pub fn star_visibility(
         for dy in -reach..=reach {
             for dx in -reach..=reach {
                 let d = ((dx * dx + dy * dy) as f64).sqrt();
-                if (VISIBILITY_RING.0..=VISIBILITY_RING.1).contains(&d) {
-                    if let Some(v) = luma_at(cx + dx, cy + dy) {
-                        ring.push(v);
-                    }
+                if (VISIBILITY_RING.0..=VISIBILITY_RING.1).contains(&d)
+                    && let Some(v) = luma_at(cx + dx, cy + dy)
+                {
+                    ring.push(v);
                 }
             }
         }

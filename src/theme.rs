@@ -61,6 +61,7 @@ pub enum MonoVariant {
 /// opacities, so they can go straight into SVG.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Theme {
+    overrides: std::collections::BTreeMap<LanguageKey, String>,
     pub name: ThemeName,
     pub is_dark: bool,
     pub sky_top: &'static str,
@@ -102,9 +103,15 @@ const NIGHT_DUST: [f64; 4] = [0.25, 0.45, 0.65, 0.85];
 const INK_DUST: [f64; 4] = [0.15, 0.22, 0.31, 0.40];
 
 impl Theme {
+    pub fn for_options(options: &crate::Options) -> Theme {
+        let mut theme = Self::for_name(options.theme);
+        theme.overrides.clone_from(&options.colors);
+        theme
+    }
     pub fn for_name(name: ThemeName) -> Theme {
         match name {
             ThemeName::Midnight => Theme {
+                overrides: Default::default(),
                 name,
                 is_dark: true,
                 sky_top: "#0b1026",
@@ -131,6 +138,7 @@ impl Theme {
                 dust_opacities: NIGHT_DUST,
             },
             ThemeName::Dusk => Theme {
+                overrides: Default::default(),
                 name,
                 is_dark: true,
                 sky_top: "#1b1233",
@@ -160,6 +168,7 @@ impl Theme {
                 dust_opacities: NIGHT_DUST,
             },
             ThemeName::Aurora => Theme {
+                overrides: Default::default(),
                 name,
                 is_dark: true,
                 sky_top: "#07141f",
@@ -186,6 +195,7 @@ impl Theme {
                 dust_opacities: NIGHT_DUST,
             },
             ThemeName::Sakura => Theme {
+                overrides: Default::default(),
                 name,
                 is_dark: true,
                 sky_top: "#1a1030",
@@ -212,6 +222,7 @@ impl Theme {
                 dust_opacities: NIGHT_DUST,
             },
             ThemeName::Paper => Theme {
+                overrides: Default::default(),
                 name,
                 is_dark: false,
                 sky_top: "#f6efe2",
@@ -246,6 +257,7 @@ impl Theme {
     pub fn mono(variant: MonoVariant) -> Theme {
         match variant {
             MonoVariant::Dark => Theme {
+                overrides: Default::default(),
                 name: ThemeName::Mono,
                 is_dark: true,
                 sky_top: "#0a0a0a",
@@ -274,6 +286,7 @@ impl Theme {
                 dust_opacities: NIGHT_DUST,
             },
             MonoVariant::Light => Theme {
+                overrides: Default::default(),
                 name: ThemeName::Mono,
                 is_dark: false,
                 sky_top: "#ffffff",
@@ -303,8 +316,10 @@ impl Theme {
     }
 
     /// The color for a language group's stars.
-    pub fn star_color(&self, key: LanguageKey) -> &'static str {
-        language_color(key)
+    pub fn star_color(&self, key: LanguageKey) -> &str {
+        self.overrides
+            .get(&key)
+            .map_or_else(|| language_color(key), String::as_str)
     }
 
     /// The flat background color used when contrast against the page matters:

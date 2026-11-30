@@ -1,0 +1,57 @@
+name: Refresh profile sky
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: profile-constellation
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./tools/git-constellation
+        with:
+          account: ${{ github.repository_owner }}
+          token: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-images
+          path: constellation/*.svg
+          if-no-files-found: error
+  publish:
+    needs: generate
+    if: github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile-images
+          path: ${{ runner.temp }}/profile-images
+      - shell: bash
+        run: |
+          set -euo pipefail
+          paths=(constellation/{dark,light,still}.svg)
+          for path in "${paths[@]}"; do test -s "$RUNNER_TEMP/profile-images/${path##*/}"; done
+          test ! -L constellation
+          mkdir -p constellation
+          for path in "${paths[@]}"; do
+            test ! -L "$path"
+            cp "$RUNNER_TEMP/profile-images/${path##*/}" "$path"
+          done
+          git add -- "${paths[@]}"
+          if git diff --cached --quiet -- "${paths[@]}"; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --only -m 'Refresh profile sky' -- "${paths[@]}"
+          git push

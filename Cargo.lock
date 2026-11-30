@@ -424,6 +424,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "clap",
+ "color_quant",
  "gif",
  "rand",
  "rand_chacha",

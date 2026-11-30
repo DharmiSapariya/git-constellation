@@ -6,10 +6,10 @@
 
 # git-constellation
 
-*Your GitHub history isn't a list of repositories. It's a universe you've been building, one commit at a time..*<br>
+*Your GitHub history isn't a list of repositories. It's a universe you've been building, one commit at a time.*<br>
 
 
-<sub>A Rust CLI that draws your GitHub profile as a night sky. Work in progress, and honest about it.</sub>
+<sub>A Rust CLI that draws your GitHub profile as a night sky. Version 0.1.0 release candidate.</sub>
 
 </div>
 
@@ -27,7 +27,7 @@ My first try was a garden, with every repo as a plant. It looked like clip art, 
 
 Then I looked up. A night sky is already a data visualization. Stars have brightness and colour, constellations group things together, and the Milky Way is literally a band of density. A GitHub profile is the same thing: a pile of repos, some bright, some dusty, a few you forgot about. So that's the project.
 
-**What it does** (or will do, see [where things stand](#where-things-stand)):
+**What it does**
 
 - Each public repo becomes a **star**. Louder repos shine bigger, and the colour comes from the main language.
 - Repos in the same language get joined into a **constellation**, with a name like *The Little Crab* or *The Gentle Serpent*.
@@ -140,15 +140,7 @@ It also prints softer warnings, with numbers: how much of the canvas is covered,
 
 <br>
 
-<div align="center">
-<img src="docs/roadmap.svg" alt="The ten milestones drawn as a constellation. The first three are lit, the fourth is pulsing, and the rest are faint." width="100%">
-</div>
-
-<br>
-
-Five milestones are done: the project scaffold with CI, the data model with every sky rule, the layout engine with the linter, the background art (gradient sky, nebula and Milky Way), and now the stars, lines, labels and the title. Milestone six, the moon and the little characters, is next.
-
-So the project can now draw a whole static sky. This is real output from `constel render`, using a fake account with 22 repos. Nothing moves yet, and the moon, the characters and the twinkling are still to come:
+The eight-command CLI accepts saved snapshots and can acquire public activity for a personal GitHub account. These stills use the synthetic medium fixture. Install the candidate and generate your first sky with the [getting-started guide](docs/getting-started.md).
 
 <div align="center">
 
@@ -167,35 +159,53 @@ So the project can now draw a whole static sky. This is real output from `conste
 <br>
 
 <div align="center">
-<img src="docs/h-use.svg" alt="How it will feel to use: planned, not built yet" width="100%">
+<img src="docs/h-use.svg" alt="Using the local constellation CLI" width="100%">
 </div>
 
 <br>
 
-> None of these commands exist yet. This is the interface I'm building toward.
+From the crate root, render the included activity snapshot:
 
-```bash
-constel render your-username --out sky.svg          # draw your sky
-constel timelapse your-username --out year.gif      # watch a year of your sky form
-constel card your-username --out card.png           # a share card for socials
-constel stats your-username                         # a cosy terminal readout
-constel explain your-username/your-best-repo        # why does this star look like that?
-constel preview --from-file activity.json           # tweak things and watch it update live
+```sh
+cargo run --locked -- render --from-file tests/fixtures/medium.json --out sky.svg
+cargo run --locked -- render --from-file tests/fixtures/medium.json --static --out still.svg
+cargo run --locked -- render --from-file tests/fixtures/medium.json --format gif --out sky.gif
+cargo run --locked -- render --from-file tests/fixtures/medium.json --format gif --static --out still.gif
 ```
 
-The last two are my favourite ideas. `explain` will tell you exactly why a star looks the way it does: the score breakdown, the tier, why it's that colour, which constellation it belongs to. Nothing in the sky should be a mystery.
-
-To put it on your profile, there'll be a nightly GitHub Action that regenerates the sky and commits it. The embed switches between a night sky and a paper sky depending on whether the reader uses dark or light mode:
+For a README, include both SVGs so the page can switch immediately when the reader changes their motion preference:
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)"  srcset="constellation/sky-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="constellation/sky-light.svg">
-  <img alt="My GitHub constellation sky" src="constellation/sky-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="still.svg">
+  <img src="sky.svg" alt="My constellation">
 </picture>
 ```
 
-The output is one self-contained SVG: CSS and SMIL animation only, no scripts, no external fonts, no external images. That's the only way it survives being shown inside a normal image tag on GitHub.
+The animated SVG also checks the reduced-motion preference internally. Some image viewers only apply the preference when they load an embedded SVG. PNG captures the original still composition. Choose static GIF for readers who need a single frame. An animated GIF contains 50 full frames with one shared palette. On a crowded sky, a sprite, shooting star or orbit stays still when its movement would touch a neighbor. Use `--scale 0.5` for a smaller raster export.
+
+Build once with `cargo build --locked`. From the crate root:
+
+```sh
+bin=./target/debug/constel
+input=tests/fixtures/medium.json
+"$bin" stats --from-file "$input"
+"$bin" explain mira-codes/tidepool --from-file "$input" --json
+"$bin" card --from-file "$input" --out card.png
+"$bin" timelapse --from-file "$input" --frames 12 --scale 0.5 --out year.gif
+"$bin" init --dir starter
+"$bin" preview --from-file "$input" --port 0
+```
+
+The summary reconciles input repositories with drawn, filtered and overflow counts. Explain accepts a bare name or a qualified name within the supplied snapshot. Both reports support `--json`. Cards default to 1200 × 630 PNG, and `--format svg` writes a static vector version.
+
+Timelapse reconstructs up to 365 days ending on the snapshot date or an earlier `--date`. Each dated frame uses known contributions and repositories created by that day. Earlier commit counts come from per-repo daily history when available; missing history contributes zero known commits. Popularity, language and archival state are held at snapshot values. Undated recent PR and closed-issue totals appear only at the snapshot endpoint. The default is 24 frames at 200 ms each. Short windows use one frame per available day. Use `--static` to export only the end date.
+
+Preview prints its loopback URL when ready. Edit the JSON or config and the browser refreshes automatically. During a malformed edit the last good image stays visible with an error message. Stop the server with Ctrl-C. Init creates a sample snapshot, config and manual Actions workflow. In a standalone project place the complete crate in `tools/git-constellation/` for that workflow. A second init preserves identical files and reports conflicts.
+
+Run `constel init --profile` in your profile repository to generate the scheduled workflow and the matching dark, light and reduced-motion embed. Follow the generated `PROFILE.md`.
+
+The output is one self-contained SVG: CSS animation only, no scripts, no external fonts, no external images. That's the only way it survives being shown inside a normal image tag on GitHub.
 
 <br>
 

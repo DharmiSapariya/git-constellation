@@ -271,9 +271,9 @@ fn bad_scales_and_formats_are_refused() {
         scratch("huge.png").to_str().unwrap(),
     ]);
     assert!(one_line_error(&huge).contains("8000"));
-    let gif = run(&["render", "--from-file", &small, "--format", "gif"]);
-    assert_eq!(gif.status.code(), Some(2), "clap's own usage error");
-    assert!(text(&gif.stderr).contains("unknown format"));
+    let unknown = run(&["render", "--from-file", &small, "--format", "webp"]);
+    assert_eq!(unknown.status.code(), Some(2), "clap's own usage error");
+    assert!(text(&unknown.stderr).contains("unknown format"));
 }
 
 #[test]
@@ -296,13 +296,29 @@ fn an_unwritable_output_path_is_a_friendly_error() {
 }
 
 #[test]
-fn other_commands_still_say_they_are_not_built() {
-    for command in ["stats", "card", "timelapse", "preview", "init"] {
-        let result = run(&[command]);
-        assert!(result.status.success(), "{command}");
-        assert!(
-            text(&result.stdout).contains("isn't built yet"),
-            "{command}"
-        );
-    }
+fn static_works_on_either_side_and_gif_failure_preserves_destination() {
+    let input = fixture("medium");
+    let path = scratch("still-m7.svg");
+    let output = path.to_str().unwrap();
+    let result = run(&["--static", "render", "--from-file", &input, "--out", output]);
+    assert!(result.status.success());
+    let reference = std::fs::read(&path).unwrap();
+    let result = run(&["render", "--from-file", &input, "--out", output, "--static"]);
+    assert!(result.status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), reference);
+    let result = run(&[
+        "render",
+        "--from-file",
+        &input,
+        "--out",
+        output,
+        "--format",
+        "gif",
+        "--scale",
+        "2",
+    ]);
+    assert!(!result.status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), reference);
+    let both = render(&["--format", "png", "--static"], "png-static-m7.png");
+    assert_eq!(both, render(&["--format", "png"], "png-default-m7.png"));
 }

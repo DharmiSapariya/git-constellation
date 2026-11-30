@@ -1,0 +1,10 @@
+query History($repo:ID!, $oid:GitObjectID!, $author:ID!, $since:GitTimestamp!, $until:GitTimestamp!, $cursor:String) {
+  node(id:$repo) { ... on Repository {
+    id visibility owner { login }
+    object(oid:$oid) { ... on Commit {
+      history(first:100, after:$cursor, author:{id:$author}, since:$since, until:$until) {
+        pageInfo { hasNextPage endCursor } nodes { oid committedDate author { user { id } } }
+      }
+    } }
+  } }
+}

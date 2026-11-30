@@ -1,11 +1,12 @@
 //! PNG and SVG export, and the `render` command's engine.
-//! (GIF export arrives in a later milestone.)
+pub(crate) mod gif_loop;
+use crate::anim::Timeline;
 
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::{Arc, OnceLock};
 
-use crate::art::{ArtOptions, sky_svg};
+use crate::art::{ArtOptions, compose, labels::drawn_labels};
 use crate::model::Activity;
 use crate::theme::Theme;
 use crate::{Options, SkyError, plan_sky};
@@ -24,6 +25,16 @@ pub enum ExportError {
     BadSize { width: u64, height: u64 },
     #[error("the scale must be a positive number, not {0}")]
     BadScale(String),
+    #[error(
+        "GIF at {width} x {height} with {frames} frames exceeds 60 million pixel-frames; lower --scale"
+    )]
+    GifBudget {
+        width: u32,
+        height: u32,
+        frames: usize,
+    },
+    #[error("the GIF could not be written: {0}")]
+    Gif(String),
     #[error("the PNG could not be written: {0}")]
     Encode(String),
 }
@@ -55,12 +66,12 @@ fn svg_options() -> usvg::Options<'static> {
 }
 
 /// Draw `region` (`x, y, width, height` of the SVG's own coordinates; `None` for all of it)
-/// at `scale`, and encode it as a PNG.
-fn rasterize(
+/// at `scale` into a premultiplied RGBA pixmap.
+fn pixmap(
     svg: &str,
     region: Option<(f64, f64, f64, f64)>,
     scale: f32,
-) -> Result<Vec<u8>, ExportError> {
+) -> Result<tiny_skia::Pixmap, ExportError> {
     if !scale.is_finite() || scale <= 0.0 {
         return Err(ExportError::BadScale(scale.to_string()));
     }
@@ -69,6 +80,21 @@ fn rasterize(
     let size = tree.size();
     let (x, y, width, height) =
         region.unwrap_or((0.0, 0.0, f64::from(size.width()), f64::from(size.height())));
+    let (w, h) = dimensions(width, height, scale)?;
+    let mut pixmap = tiny_skia::Pixmap::new(w, h).ok_or(ExportError::BadSize {
+        width: w as u64,
+        height: h as u64,
+    })?;
+    let transform =
+        tiny_skia::Transform::from_scale(scale, scale).pre_translate(-(x as f32), -(y as f32));
+    resvg::render(&tree, transform, &mut pixmap.as_mut());
+    Ok(pixmap)
+}
+
+pub(crate) fn dimensions(width: f64, height: f64, scale: f32) -> Result<(u32, u32), ExportError> {
+    if !scale.is_finite() || scale <= 0.0 {
+        return Err(ExportError::BadScale(scale.to_string()));
+    }
     let (w, h) = (
         (width * f64::from(scale)).round(),
         (height * f64::from(scale)).round(),
@@ -80,14 +106,15 @@ fn rasterize(
             height: h as u64,
         });
     }
-    let mut pixmap = tiny_skia::Pixmap::new(w as u32, h as u32).ok_or(ExportError::BadSize {
-        width: w as u64,
-        height: h as u64,
-    })?;
-    let transform =
-        tiny_skia::Transform::from_scale(scale, scale).pre_translate(-(x as f32), -(y as f32));
-    resvg::render(&tree, transform, &mut pixmap.as_mut());
-    pixmap
+    Ok((w as u32, h as u32))
+}
+
+fn rasterize(
+    svg: &str,
+    region: Option<(f64, f64, f64, f64)>,
+    scale: f32,
+) -> Result<Vec<u8>, ExportError> {
+    pixmap(svg, region, scale)?
         .encode_png()
         .map_err(|error| ExportError::Encode(error.to_string()))
 }
@@ -116,6 +143,7 @@ pub fn svg_to_png_region(
 pub enum Format {
     Svg,
     Png,
+    Gif,
 }
 
 impl Format {
@@ -123,6 +151,7 @@ impl Format {
         match self {
             Format::Svg => "svg",
             Format::Png => "png",
+            Format::Gif => "gif",
         }
     }
 }
@@ -134,8 +163,9 @@ impl FromStr for Format {
         match text.trim().to_lowercase().as_str() {
             "svg" => Ok(Format::Svg),
             "png" => Ok(Format::Png),
+            "gif" => Ok(Format::Gif),
             other => Err(SkyError::InvalidOption(format!(
-                "unknown format `{other}`. Choose svg or png."
+                "unknown format `{other}`. Choose svg, png or gif."
             ))),
         }
     }
@@ -154,17 +184,51 @@ pub struct RenderRequest<'a> {
 
 /// The finished sky as SVG text.
 pub fn render_svg(activity: &Activity, options: &Options, grain: bool) -> Result<String, SkyError> {
+    let scene = prepare(activity, options, grain, !options.static_mode)?;
+    Ok(if options.static_mode {
+        scene.reference
+    } else {
+        scene.playback()
+    })
+}
+
+fn prepare(
+    activity: &Activity,
+    options: &Options,
+    grain: bool,
+    motion: bool,
+) -> Result<Timeline, SkyError> {
     let (model, layout) = plan_sky(activity, options)?;
-    let theme = Theme::for_name(options.theme);
+    let theme = Theme::for_options(options);
     let art = ArtOptions {
         grain: grain || options.paper_grain,
         faces: options.faces,
         ..ArtOptions::default()
     };
-    Ok(sky_svg(&model, &layout, &theme, &art, options.labels))
+    let (reference, _, extras) = compose(&model, &layout, &theme, &art, options.labels, true);
+    let reference = if (options.width, options.height) == (1200, 600) {
+        reference
+    } else {
+        reference.replacen(
+            r#"width="1200" height="600" role="img""#,
+            &format!(
+                r#"width="{}" height="{}" role="img""#,
+                options.width, options.height
+            ),
+            1,
+        )
+    };
+    if !motion {
+        return Ok(Timeline::still(reference));
+    }
+    let labels = drawn_labels(&layout.labels, options.labels)
+        .iter()
+        .map(|l| l.rect)
+        .collect::<Vec<_>>();
+    Timeline::prepare(reference, &model, &layout, &theme, &labels, &extras)
 }
 
-/// Make the picture in memory: SVG text, or a PNG of it.
+/// Render SVG, PNG, or GIF bytes. Raster outputs respect the requested scale.
 pub fn render_bytes(
     activity: &Activity,
     options: &Options,
@@ -172,22 +236,24 @@ pub fn render_bytes(
     scale: f32,
     grain: bool,
 ) -> Result<Vec<u8>, SkyError> {
-    let svg = render_svg(activity, options, grain)?;
     match format {
-        Format::Svg => Ok(svg.into_bytes()),
-        Format::Png => Ok(svg_to_png(&svg, scale)?),
+        Format::Svg => Ok(render_svg(activity, options, grain)?.into_bytes()),
+        Format::Png => Ok(svg_to_png(
+            &prepare(activity, options, grain, false)?.reference,
+            scale,
+        )?),
+        Format::Gif => {
+            let size = dimensions(options.width.into(), options.height.into(), scale)?;
+            let frames = gif_loop::validate(size, options.static_mode)?;
+            let scene = prepare(activity, options, grain, !options.static_mode)?;
+            Ok(gif_loop::encode(&scene, size, scale, frames)?)
+        }
     }
 }
 
 /// Read the activity file, render, write the result. Returns where it went.
 pub fn render_file(request: &RenderRequest) -> Result<PathBuf, SkyError> {
-    let text = std::fs::read_to_string(request.from_file).map_err(|e| {
-        SkyError::Export(format!(
-            "could not read {}: {e}",
-            request.from_file.display()
-        ))
-    })?;
-    let activity = Activity::from_json(&text)?;
+    let activity = crate::files::load(request.from_file)?;
     let bytes = render_bytes(
         &activity,
         request.options,
@@ -199,9 +265,7 @@ pub fn render_file(request: &RenderRequest) -> Result<PathBuf, SkyError> {
         || PathBuf::from(format!("constellation.{}", request.format.extension())),
         Path::to_path_buf,
     );
-    std::fs::write(&out, bytes)
-        .map_err(|e| SkyError::Export(format!("could not write {}: {e}", out.display())))?;
-    Ok(out)
+    crate::files::write(&out, &bytes)
 }
 
 /// Lay several same-sized PNGs out in a grid (left to right, top to bottom),

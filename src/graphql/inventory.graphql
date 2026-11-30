@@ -1,0 +1,16 @@
+query Inventory($login:String!, $cursor:String) {
+  user(login:$login) {
+    id login createdAt
+    repositories(first:30, after:$cursor, privacy:PUBLIC, ownerAffiliations:[OWNER],
+                 orderBy:{field:CREATED_AT,direction:ASC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id name visibility owner { login } createdAt pushedAt stargazerCount forkCount
+        isFork isArchived isEmpty primaryLanguage { name } issues(states:OPEN) { totalCount }
+        languages(first:100) { nodes { name } pageInfo { hasNextPage endCursor } }
+        repositoryTopics(first:100) { nodes { topic { name } } pageInfo { hasNextPage endCursor } }
+        defaultBranchRef { target { oid } }
+      }
+    }
+  }
+}

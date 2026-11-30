@@ -2,9 +2,7 @@
 name = "git-constellation"
 version = "0.1.0"
 edition = "2024"
-# Highest requirement in the resolved dependency graph (resvg, usvg, clap, ...
-# all declare 1.85), and edition 2024 itself needs 1.85.
-rust-version = "1.85"
+rust-version = "1.99.1"
 description = "Turn a GitHub account's public activity into a hand-drawn-feeling night sky."
 license = "MIT"
 readme = "README.md"
@@ -39,6 +37,8 @@ usvg = "0.50.0"
 tiny-skia = "0.12.0"
 # GIF encoding for the twinkle loop and timelapse.
 gif = "0.14.2"
+# A single palette shared across all loop frames.
+color_quant = "1.1.0"
 # Small blocking HTTP client for the GitHub GraphQL API.
 ureq = "3.5.2"
 # Tiny localhost server for `constel preview`.

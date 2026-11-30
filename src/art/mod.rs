@@ -20,7 +20,7 @@ use crate::layout::anchors::SeededRng;
 use crate::layout::free_space::FreeSpace;
 use crate::layout::geometry::star_radius;
 use crate::layout::{Layout, MOON_CENTER, Rect};
-use crate::model::{LabelMode, SkyModel};
+use crate::model::{LabelMode, Point, SkyModel};
 use crate::rules::MAX_DUST_COUNT;
 use crate::svg::SvgBuilder;
 use crate::theme::Theme;
@@ -142,17 +142,35 @@ pub fn sky_svg_with_stats(
     options: &ArtOptions,
     labels: LabelMode,
 ) -> (String, SkyStats) {
-    compose(model, layout, theme, options, labels, true)
+    let (svg, stats, _) = compose(model, layout, theme, options, labels, true);
+    (svg, stats)
 }
 
-fn compose(
+pub(crate) struct Placements {
+    pub sprites: Vec<Option<Point>>,
+    pub shots: Vec<Option<shooting::Shot>>,
+}
+
+pub(crate) fn compose(
     model: &SkyModel,
     layout: &Layout,
     theme: &Theme,
     options: &ArtOptions,
     labels: LabelMode,
     with_text: bool,
-) -> (String, SkyStats) {
+) -> (String, SkyStats, Placements) {
+    compose_variant(model, layout, theme, options, labels, with_text, false)
+}
+
+pub(crate) fn compose_variant(
+    model: &SkyModel,
+    layout: &Layout,
+    theme: &Theme,
+    options: &ArtOptions,
+    labels: LabelMode,
+    with_text: bool,
+    card: bool,
+) -> (String, SkyStats, Placements) {
     let mut b = SvgBuilder::new(
         options.width,
         options.height,
@@ -200,14 +218,27 @@ fn compose(
     let mut free = FreeSpace::new(layout, model, shown);
     let (dots, skipped) = orbits::draw_orbits(&mut b, theme, model, layout, &rects);
     (stats.orbit_dots, stats.orbit_sets_skipped) = (dots, skipped);
-    let (drawn, dropped) =
-        sprites::draw_sprites(&mut b, theme, model, layout, &mut free, options.faces);
+    let spots = sprites::place_sprites(model, layout, &mut free);
+    let (drawn, dropped) = sprites::draw_placed(&mut b, theme, model, &spots, options.faces);
     (stats.sprites_drawn, stats.sprites_dropped) = (drawn, dropped);
-    let (drawn, dropped) = shooting::draw_shooting(&mut b, theme, model, &mut free);
+    let (heading, shots) =
+        shooting::plan_shooting(model.seed, model.shooting_stars as usize, &mut free);
+    let (drawn, dropped) = shooting::draw_placed(&mut b, theme, heading, &shots);
     (stats.shooting_drawn, stats.shooting_dropped) = (drawn, dropped);
     if with_text {
         labels::draw_labels(&mut b, theme, &layout.labels, labels);
     }
-    hud::draw_hud(&mut b, theme, model, options.faces, with_text);
-    (b.finish(), stats)
+    if card {
+        moon::draw_moon(&mut b, theme, &model.moon, options.faces, with_text);
+    } else {
+        hud::draw_hud(&mut b, theme, model, options.faces, with_text);
+    }
+    (
+        b.finish(),
+        stats,
+        Placements {
+            sprites: spots,
+            shots,
+        },
+    )
 }

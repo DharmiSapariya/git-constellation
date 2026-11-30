@@ -1,12 +1,9 @@
-//! Integration smoke test: the public library API can parse and describe a command.
-
 use clap::Parser;
-use git_constellation::cli::{Cli, not_built_yet};
+use git_constellation::cli::Cli;
 
 #[test]
-fn render_prints_a_friendly_placeholder() {
-    let cli = Cli::try_parse_from(["constel", "render", "--from-file", "a.json"])
-        .expect("render should parse");
-    let message = not_built_yet(&cli.command);
-    assert!(message.contains("constel render"));
+fn explain_requires_a_valid_local_lookup() {
+    for bad in ["/repo", "owner/", "a/b/c", ""] {
+        assert!(Cli::try_parse_from(["constel", "explain", bad, "--from-file", "a.json"]).is_err());
+    }
 }

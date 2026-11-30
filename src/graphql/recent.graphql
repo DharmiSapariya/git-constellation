@@ -1,0 +1,4 @@
+query Recent($prs:String!, $issues:String!) {
+  prs:search(query:$prs,type:ISSUE,first:1) { issueCount }
+  issues:search(query:$issues,type:ISSUE,first:1) { issueCount }
+}

@@ -1,0 +1,36 @@
+name: Public account smoke
+on:
+  workflow_dispatch:
+    inputs:
+      account:
+        description: Public personal account
+        required: true
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire and replay
+        env:
+          CONSTEL_FETCH_TRACE: '1'
+          GITHUB_TOKEN: ${{ github.token }}
+          ACCOUNT: ${{ inputs.account }}
+        run: |
+          cargo build --locked --release
+          target/release/constel fetch "$ACCOUNT" --out activity.json
+          target/release/constel render --from-file activity.json --out sky.svg
+          target/release/constel render --from-file activity.json --out replay.svg
+          cmp sky.svg replay.svg
+          gh api "users/$ACCOUNT" > "$RUNNER_TEMP/public-user.json"
+          python3 - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          a=json.loads(Path("activity.json").read_text())
+          u=json.loads((Path(os.environ["RUNNER_TEMP"])/"public-user.json").read_text())
+          assert a["username"]==u["login"] and a["account_created"]==u["created_at"][:10]
+          assert a["private_contribution_count"] is None
+          print(a["username"],a["fetched_on"],len(a["repos"]),"public repos")
+          PYTHON
+          target/release/constel stats --from-file activity.json --json

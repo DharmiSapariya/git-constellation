@@ -153,6 +153,16 @@ pub fn draw_shooting(
 ) -> (usize, usize) {
     let wanted = (model.shooting_stars as usize).min(SHOOT_MAX);
     let (heading, shots) = plan_shooting(model.seed, wanted, free);
+    draw_placed(b, theme, heading, &shots)
+}
+
+pub(super) fn draw_placed(
+    b: &mut SvgBuilder,
+    theme: &Theme,
+    heading: Heading,
+    shots: &[Option<Shot>],
+) -> (usize, usize) {
+    let wanted = shots.len();
     // The glow and the tail are white on dark skies and ink on paper.
     let color = if theme.is_dark { "#ffffff" } else { theme.ink };
     let tail_opacity = if theme.is_dark {
@@ -174,7 +184,7 @@ pub fn draw_shooting(
         );
     }
     let mut tails: Vec<Option<String>> = Vec::new();
-    for shot in &shots {
+    for shot in shots {
         tails.push(shot.map(|s| {
             let id = b.new_id("shoot-tail");
             b.linear_gradient(

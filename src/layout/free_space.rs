@@ -29,7 +29,7 @@ pub struct FreeSpace {
 }
 
 /// Distance from point `p` to the segment `a`-`b`.
-fn point_segment_distance(p: Point, a: Point, b: Point) -> f64 {
+pub(crate) fn point_segment_distance(p: Point, a: Point, b: Point) -> f64 {
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
     let length_squared = dx * dx + dy * dy;
     if length_squared <= f64::EPSILON {
@@ -40,7 +40,7 @@ fn point_segment_distance(p: Point, a: Point, b: Point) -> f64 {
 }
 
 /// Distance from a rectangle to the segment `a`-`b` (0 if they touch).
-fn rect_segment_distance(rect: &Rect, a: Point, b: Point) -> f64 {
+pub(crate) fn rect_segment_distance(rect: &Rect, a: Point, b: Point) -> f64 {
     if segment_hits_rect(a, b, rect) {
         return 0.0;
     }
