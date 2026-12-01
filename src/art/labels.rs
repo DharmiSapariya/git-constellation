@@ -7,11 +7,10 @@ use crate::svg::{self, SvgBuilder, fmt};
 use crate::theme::{Theme, sky_color_at};
 
 /// Font stacks only: nothing is loaded from outside.
-pub const SERIF_STACK: &str = "Georgia, 'Times New Roman', serif";
-pub const ROUNDED_STACK: &str =
-    "ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', system-ui, sans-serif";
+pub const SERIF_STACK: &str = "Spectral, serif";
+pub const ROUNDED_STACK: &str = "Inter, sans-serif";
 /// Constellation names are spaced out by this share of their font size.
-pub const CONSTELLATION_SPACING: f64 = 0.16;
+pub const CONSTELLATION_SPACING: f64 = 0.10;
 /// Text opacities.
 pub const CONSTELLATION_OPACITY: f64 = 0.9;
 pub const STAR_LABEL_OPACITY: f64 = 0.95;

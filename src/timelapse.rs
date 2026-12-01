@@ -97,7 +97,7 @@ pub fn render(a: &Activity, o: &Options, frames: u32, scale: f32) -> Result<Vec<
         };
         let sky = render_svg(&project(a, date)?, &opts, false)
             .map_err(|e| SkyError::Render(format!("frame {date}: {e}")))?;
-        Ok(format!(
+        crate::typography::outline(&format!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="{}"/>{sky}<text x="1160" y="622" text-anchor="end" font-family="sans-serif" font-size="16" fill="{}">{date}</text></svg>"#,
             theme.sky_bottom, theme.text
         ))

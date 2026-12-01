@@ -9,7 +9,7 @@ pub const SMALL_FONT: f64 = 10.5;
 pub const WIDTH_NORMAL: f64 = 0.56;
 pub const WIDTH_UPPERCASE: f64 = 0.62;
 /// Extra spacing between letters in constellation names, in font sizes.
-pub const LETTER_SPACING: f64 = 0.16;
+pub const LETTER_SPACING: f64 = 0.10;
 /// Line height as a share of font size, and padding around every box.
 pub const LINE_HEIGHT: f64 = 1.3;
 pub const BOX_PAD: f64 = 2.0;
@@ -34,22 +34,41 @@ pub fn truncate_name(name: &str) -> String {
 /// Conservative text width. Characters outside ASCII (wide scripts, accents)
 /// count as a full font size each.
 pub fn text_width(text: &str, font_size: f64, uppercase_with_spacing: bool) -> f64 {
-    text.chars()
-        .map(|c| {
-            let glyph = if !c.is_ascii() {
-                1.0
-            } else if uppercase_with_spacing {
-                WIDTH_UPPERCASE
-            } else {
-                WIDTH_NORMAL
-            };
-            (glyph
-                + if uppercase_with_spacing {
-                    LETTER_SPACING
-                } else {
-                    0.0
-                })
-                * font_size
-        })
-        .sum()
+    let font = if uppercase_with_spacing {
+        crate::typography::Font::Spectral
+    } else {
+        crate::typography::Font::Inter
+    };
+    crate::typography::metrics(
+        text,
+        font,
+        font_size,
+        if uppercase_with_spacing {
+            LETTER_SPACING * font_size
+        } else {
+            0.
+        },
+    )
+    .0
+}
+pub fn text_bounds(text: &str, size: f64, serif: bool, spaced: bool) -> (f64, f64) {
+    let font = if serif {
+        crate::typography::Font::Spectral
+    } else {
+        crate::typography::Font::Inter
+    };
+    let (advance, b) = crate::typography::metrics(
+        text,
+        font,
+        size,
+        if spaced { LETTER_SPACING * size } else { 0. },
+    );
+    let half = (advance / 2.)
+        .max((b[0] - advance / 2.).abs())
+        .max((b[2] - advance / 2.).abs());
+    let half_height = (size * 0.35 - b[3])
+        .abs()
+        .max((size * 0.35 - b[1]).abs())
+        .max(size * LINE_HEIGHT / 2.);
+    (half * 2. + BOX_PAD * 2., half_height * 2. + BOX_PAD * 2.)
 }

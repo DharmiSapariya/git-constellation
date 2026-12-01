@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="title">
+<title id="title">git-constellation</title>
+<defs>
+  <linearGradient id="night" x2="100%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#090e22"/><stop offset="1" stop-color="#242145"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#a59bea" stop-opacity=".3"/><stop offset="1" stop-color="#a59bea" stop-opacity="0"/></radialGradient>
+  <path id="spark" d="M0 -12Q2 -2 12 0Q2 2 0 12Q-2 2 -12 0Q-2 -2 0 -12Z"/>
+</defs>
+<rect width="1200" height="220" rx="18" fill="url(#night)"/>
+<ellipse cx="980" cy="90" rx="280" ry="120" fill="url(#glow)"/>
+<path d="M876 155L943 65L1014 120L1095 49M1014 120L1126 158" fill="none" stroke="#b5a1e6" stroke-opacity=".65" stroke-width="1.5"/>
+<g fill="#ffdcad"><use href="#spark" x="943" y="65"/><use href="#spark" x="1095" y="49"/></g>
+<g fill="#d4dfff"><use href="#spark" x="876" y="155"/><use href="#spark" x="1014" y="120"/><use href="#spark" x="1126" y="158"/></g>
+<g fill="#ddd5ff" opacity=".64"><circle cx="811" cy="44" r="1.7"/><circle cx="782" cy="171" r="2"/><circle cx="1140" cy="95" r="1.4"/><circle cx="978" cy="181" r="1.6"/></g>
+<text x="66" y="91" fill="#fbf4ff" font-size="59" font-weight="700" font-family="system-ui,sans-serif">git-constellation</text>
+<text x="69" y="140" fill="#d7ccef" font-size="23" font-family="Georgia,serif" font-style="italic">Your GitHub activity, drawn as a night sky</text>
+<path d="M69 169H225" stroke="#efc68f" stroke-width="2"/>
+</svg>

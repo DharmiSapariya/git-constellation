@@ -9,8 +9,8 @@ use crate::svg::fmt;
 use std::ops::Range;
 
 pub const LOOP_SECONDS: f64 = 6.0;
-const BOB: f64 = 1.5;
-const TRAVEL: f64 = 8.0;
+const BOB: f64 = 3.0;
+const TRAVEL: f64 = 14.0;
 const TWINKLES: usize = 24;
 
 #[derive(Clone, Copy)]

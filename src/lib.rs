@@ -25,6 +25,7 @@ pub mod stats;
 pub mod svg;
 pub mod theme;
 pub mod timelapse;
+pub mod typography;
 
 pub use config::{Options, Overrides};
 pub use layout::Layout;

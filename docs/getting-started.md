@@ -96,7 +96,7 @@ explicit file. Fix any reported invalid key, range or colour and rerun. Width
 and height set the ordinary sky viewport from 200 to 4000 pixels per side.
 Composition uses a 1200 × 600 viewBox, preserving its aspect ratio. Cards and
 dated timelapses have a 1200 × 630 base canvas. Raster scale multiplies the
-export size. Available system fonts influence raster text. A [colors] table,
+export size. Spectral Italic and Inter are shaped from bundled fonts and exported as shared glyph outlines. CLI label rendering uses those paths in SVG, PNG and GIF. Unsupported characters use visible boxed placeholders, emit a warning, and retain their original text in accessible titles. A [colors] table,
 for example `rust = "#73daca"`, changes the star palette before dormant and
 paper-theme adjustments. Explain reports the effective body colour.
 

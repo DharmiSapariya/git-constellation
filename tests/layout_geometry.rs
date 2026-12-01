@@ -435,19 +435,19 @@ fn repo_names_are_cut_to_eighteen_characters_with_one_ellipsis() {
 }
 
 #[test]
-fn text_width_is_proportional_and_conservative() {
-    assert!(close(text_width("", 10.5, false), 0.0));
-    assert!(close(text_width("abcd", 10.0, false), 4.0 * 5.6));
-    assert!(text_width("abcd", 10.0, false) < text_width("abcdabcd", 10.0, false));
-    // Uppercase with letter spacing is wider than plain text of the same length.
-    assert!(text_width("ABCD", 11.0, true) > text_width("abcd", 11.0, false));
+fn text_width_uses_shaped_advances_and_spacing() {
+    use git_constellation::typography::{Font, metrics};
+    assert!(close(text_width("", 10.5, false), 0.));
     assert!(close(
-        text_width("ABCD", 11.0, true),
-        4.0 * (0.62 + 0.16) * 11.0
+        text_width("abcd", 10., false),
+        metrics("abcd", Font::Inter, 10., 0.).0
     ));
-    // Wide scripts count a full em per character.
-    assert!(close(text_width("日", 10.0, false), 10.0));
-    assert!(text_width("日本", 10.0, false) > text_width("ab", 10.0, false));
+    assert!(text_width("iiii", 10., false) < text_width("WWWW", 10., false));
+    assert!(close(
+        text_width("ABCD", 11., true),
+        metrics("ABCD", Font::Spectral, 11., 1.1).0
+    ));
+    assert!(text_width("日本", 10., false) > 0.);
 }
 
 #[test]

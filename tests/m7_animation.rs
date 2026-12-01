@@ -41,7 +41,7 @@ fn every_fixture_and_theme_keeps_static_geometry_in_playback() {
             };
             assert_eq!(ids(&reference), ids(&playback));
             assert!(animated.contains("@media (prefers-reduced-motion: no-preference)"));
-            assert!(!still.contains("<style"));
+            assert!(!still.contains("@keyframes"));
             for sprite in playback.descendants().filter(|n| {
                 n.attribute("id").is_some_and(|id| {
                     id.strip_prefix("sprite-")

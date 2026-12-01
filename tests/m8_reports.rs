@@ -185,10 +185,16 @@ fn text_is_safe_to_print_and_card_strings_survive_xml() {
     );
     let headings: Vec<_> = doc
         .descendants()
-        .filter(|n| n.has_tag_name("text") && n.text().is_some_and(|s| s.starts_with('@')))
+        .filter(|n| {
+            n.has_tag_name("g")
+                && n.attribute("aria-label")
+                    .is_some_and(|s| s.starts_with('@'))
+        })
         .collect();
     assert_eq!(headings.len(), 1);
-    assert!(headings[0].text().unwrap().chars().count() < a.username.chars().count());
+    assert!(
+        headings[0].attribute("aria-label").unwrap().chars().count() < a.username.chars().count()
+    );
     assert!(
         git_constellation::lint::svg_hard_checks(&svg)
             .into_iter()

@@ -46,11 +46,8 @@ pub struct Label {
     pub font_size: f64,
 }
 
-fn text_rect(text: &str, font_size: f64, spaced: bool) -> (f64, f64) {
-    (
-        text_width(text, font_size, spaced) + 2.0 * BOX_PAD,
-        font_size * LINE_HEIGHT + 2.0 * BOX_PAD,
-    )
+fn text_rect(text: &str, font_size: f64, serif: bool, spaced: bool) -> (f64, f64) {
+    super::text::text_bounds(text, font_size, serif, spaced)
 }
 
 /// A constellation's name must be at most this share of the distance to the
@@ -237,7 +234,7 @@ pub fn place_labels(model: &SkyModel, layout: &Layout, mode: LabelMode) -> (Vec<
             .map(|p| p.1)
             .fold(super::CANVAS_HEIGHT / 2.0, f64::max);
         let text = CAPTION.to_string();
-        let (w, h) = text_rect(&text, CONSTELLATION_FONT, false);
+        let (w, h) = text_rect(&text, CONSTELLATION_FONT, true, false);
         let spots: Vec<Rect> = [34.0, 44.0, 56.0]
             .iter()
             .map(|dy| box_around(super::CANVAS_WIDTH / 2.0 - w / 2.0, low + dy, w, h))
@@ -265,7 +262,7 @@ pub fn place_labels(model: &SkyModel, layout: &Layout, mode: LabelMode) -> (Vec<
             continue;
         }
         let text = constellation.name.to_uppercase();
-        let (w, h) = text_rect(&text, CONSTELLATION_FONT, true);
+        let (w, h) = text_rect(&text, CONSTELLATION_FONT, true, true);
         let points: Vec<Point> = placed.stars.iter().map(|&i| layout.positions[i]).collect();
         let bottom = placed
             .stars
@@ -327,7 +324,7 @@ pub fn place_labels(model: &SkyModel, layout: &Layout, mode: LabelMode) -> (Vec<
 
     for (i, star) in model.stars.iter().enumerate().filter(|(_, s)| s.founding) {
         let text = FIRST_LIGHT.to_string();
-        let (w, h) = text_rect(&text, SMALL_FONT, false);
+        let (w, h) = text_rect(&text, SMALL_FONT, true, false);
         let r = star_radius(star.tier);
         let found = (0..LABEL_ATTEMPTS).find_map(|attempt| {
             let offset = FOUNDING_RING * r + 6.0 + LABEL_RETRY_STEP * attempt as f64;
@@ -363,7 +360,7 @@ pub fn place_labels(model: &SkyModel, layout: &Layout, mode: LabelMode) -> (Vec<
             continue;
         }
         let text = truncate_name(&star.repo);
-        let (w, h) = text_rect(&text, REPO_FONT, false);
+        let (w, h) = text_rect(&text, REPO_FONT, false, false);
         let r = star_radius(star.tier);
         let found = (0..LABEL_ATTEMPTS).find_map(|attempt| {
             let offset = r + LABEL_OFFSET + LABEL_RETRY_STEP * attempt as f64;

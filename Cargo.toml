@@ -16,6 +16,8 @@ name = "constel"
 path = "src/main.rs"
 
 [dependencies]
+# Shape glyphs with the same kerning/features used by layout and SVG outlines.
+rustybuzz = "=0.20.1"
 # Error handling: typed errors in the library, a catch-all in the binary only.
 thiserror = "2.0.21"
 anyhow = "1.0.104"

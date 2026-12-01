@@ -45,6 +45,19 @@ impl Timeline {
             reference: String::new(),
             tracks: Vec::new(),
         };
+        // Ambient layers breathe independently without shifting label geometry.
+        for (index, name) in ["milkyway", "nebula"].into_iter().enumerate() {
+            if let Some(node) = ids.get(name) {
+                sky.pulse(
+                    node.range(),
+                    model.seed,
+                    "atmosphere",
+                    index,
+                    (Pose::new(0., 0., 0.58), Pose::new(0., 0., 1.)),
+                    false,
+                );
+            }
+        }
         sky.stars(&ids, model, theme);
         sky.moon(&ids, model.seed);
         let space = Clearance {
@@ -96,7 +109,7 @@ impl Timeline {
                     model.seed,
                     "twinkle",
                     i,
-                    if theme.is_dark { 0.82 } else { 0.92 },
+                    if theme.is_dark { 0.28 } else { 0.65 },
                     true,
                 );
             }
@@ -142,7 +155,7 @@ impl Timeline {
                     .is_some_and(|f| f.starts_with("url(#moon-halo"))
             })
         }) {
-            self.fade(halo.range(), seed, "moon-halo", 0, 0.9, false);
+            self.fade(halo.range(), seed, "moon-halo", 0, 0.55, false);
         }
         for (i, (dx, dy, size, _)) in [Z_FIRST, Z_SECOND].into_iter().enumerate() {
             let at = (

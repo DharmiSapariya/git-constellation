@@ -1,6 +1,6 @@
 //! The HUD: the sparkle, the "@name's sky" title and the one-line stats.
 
-use crate::layout::text::{text_width, truncate_chars};
+use crate::layout::text::truncate_chars;
 use crate::model::{Point, SkyModel};
 use crate::svg::{self, SvgBuilder, fmt};
 use crate::theme::{Theme, sky_color_at};
@@ -33,7 +33,15 @@ pub fn display_username(username: &str) -> String {
     loop {
         let shown = truncate_chars(username, limit);
         let title = title_text(&shown);
-        let fits = TITLE_POS.0 + text_width(&title, TITLE_SIZE, false) <= HUD_TITLE_MAX_X;
+        let fits = TITLE_POS.0
+            + crate::typography::metrics(
+                &title,
+                crate::typography::Font::InterBold,
+                TITLE_SIZE,
+                0.,
+            )
+            .0
+            <= HUD_TITLE_MAX_X;
         if fits || limit <= 1 {
             return shown;
         }
@@ -110,6 +118,7 @@ pub fn draw_hud(b: &mut SvgBuilder, theme: &Theme, model: &SkyModel, faces: bool
                 &subtitle_text(model),
                 &[
                     ("font-family", ROUNDED_STACK.to_string()),
+                    ("font-feature-settings", "'tnum' 1".to_string()),
                     ("font-size", fmt(SUBTITLE_SIZE)),
                     ("fill", theme.text_dim.to_string()),
                     ("opacity", fmt(SUBTITLE_OPACITY)),

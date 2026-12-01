@@ -53,6 +53,13 @@ fn font_database() -> Arc<usvg::fontdb::Database> {
         .get_or_init(|| {
             let mut database = usvg::fontdb::Database::new();
             database.load_system_fonts();
+            for data in [
+                include_bytes!("../assets/fonts/Spectral-MediumItalic.ttf").as_slice(),
+                include_bytes!("../assets/fonts/Inter-500.ttf").as_slice(),
+                include_bytes!("../assets/fonts/Inter-600.ttf").as_slice(),
+            ] {
+                database.load_font_data(data.to_vec());
+            }
             Arc::new(database)
         })
         .clone()
@@ -206,6 +213,7 @@ fn prepare(
         ..ArtOptions::default()
     };
     let (reference, _, extras) = compose(&model, &layout, &theme, &art, options.labels, true);
+    let reference = crate::typography::outline(&reference)?;
     let reference = if (options.width, options.height) == (1200, 600) {
         reference
     } else {
@@ -309,4 +317,32 @@ pub fn contact_sheet(images: &[Vec<u8>], columns: usize) -> Result<Vec<u8>, Expo
     sheet
         .encode_png()
         .map_err(|e| ExportError::Encode(e.to_string()))
+}
+
+#[cfg(test)]
+mod ma2_review {
+    use super::*;
+    #[test]
+    fn outlined_labels_survive_sampled_raster_frames() {
+        let a = Activity::from_json(include_str!("../tests/fixtures/medium.json")).unwrap();
+        let scene = prepare(&a, &Options::default(), false, true).unwrap();
+        let expected = scene.reference.matches("data-font-size=").count();
+        for seconds in [0.5, 3., 12.] {
+            let frame = scene.frame(seconds);
+            assert_eq!(frame.matches("data-font-size=").count(), expected);
+            assert!(!frame.contains("<text"));
+            let png = svg_to_png(&frame, 1.).unwrap();
+            if let Ok(root) = std::env::var("MA2_REVIEW_DIR") {
+                let root = std::path::Path::new(&root);
+                std::fs::create_dir_all(root).unwrap();
+                std::fs::write(root.join(format!("frame-{seconds}s.svg")), &frame).unwrap();
+                std::fs::write(root.join(format!("frame-{seconds}s.png")), &png).unwrap();
+                std::fs::write(
+                    root.join(format!("frame-{seconds}s-2x.png")),
+                    svg_to_png(&frame, 2.).unwrap(),
+                )
+                .unwrap();
+            }
+        }
+    }
 }

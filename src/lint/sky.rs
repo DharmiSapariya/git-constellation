@@ -12,7 +12,8 @@ use crate::model::{LabelMode, SkyModel};
 use crate::theme::{Rgb, Theme, contrast_ratio, luma, parse_hex};
 
 /// Hard cap on the SVG's size, and the softer size that only warns.
-pub const MAX_SVG_BYTES: usize = 300 * 1024;
+// Allow the self-contained, subset font alongside the existing artwork budget.
+pub const MAX_SVG_BYTES: usize = 400 * 1024;
 pub const SOFT_SVG_BYTES: usize = 180 * 1024;
 /// Every label's text must reach this WCAG contrast over what is behind it.
 pub const MIN_TEXT_CONTRAST: f64 = 4.5;
@@ -91,11 +92,25 @@ fn url_references(svg: &str) -> Vec<&str> {
 pub fn svg_hard_checks(svg: &str) -> Vec<Check> {
     let ids = attribute_values(svg, "id");
     let unique: BTreeSet<&str> = ids.iter().copied().collect();
-    let broken: Vec<&str> = url_references(svg)
+    let mut references = url_references(svg);
+    references.extend(
+        attribute_values(svg, "href")
+            .into_iter()
+            .filter_map(|v| v.strip_prefix('#')),
+    );
+    let broken = references
+        .iter()
+        .filter(|id| !unique.contains(**id))
+        .collect::<Vec<_>>();
+    let readable = attribute_values(svg, "data-font-size")
         .into_iter()
-        .filter(|id| !unique.contains(id))
-        .collect();
+        .all(|s| s.parse::<f64>().is_ok_and(|v| v >= 10.));
     vec![
+        check(
+            "outlined text size floor",
+            readable,
+            "outlined labels are at least 10px".into(),
+        ),
         check(
             "SVG size",
             svg.len() < MAX_SVG_BYTES,

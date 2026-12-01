@@ -111,7 +111,7 @@ fn constellation_names_are_spaced_and_the_small_notes_are_not() {
         &label(LabelKind::Constellation(0), "RUST", 11.0),
         600.0,
     );
-    assert!(name.contains("letter-spacing=\"1.76\""), "{name}");
+    assert!(name.contains("letter-spacing=\"1.1\""), "{name}");
     assert!(name.contains("font-style=\"italic\""));
     for (kind, text) in [
         (LabelKind::FirstLight(0), "first light"),

@@ -47,7 +47,8 @@ fn a_good_layout_passes_every_hard_check() {
     let (model, layout) = good();
     let report = lint(&model, &layout);
     assert!(report.hard_passed(), "{}", report.to_text());
-    assert_eq!(report.hard.len(), 10);
+    // Shaped ink containment and the size floor add one typography check.
+    assert_eq!(report.hard.len(), 11);
     assert!(geometry_failures(&model, &layout).is_empty());
 }
 

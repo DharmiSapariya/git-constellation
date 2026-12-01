@@ -182,6 +182,45 @@ fn connected(layout: &Layout) -> Check {
     )
 }
 
+fn label_typography(layout: &Layout) -> Check {
+    use crate::{
+        layout::labels::LabelKind,
+        typography::{Font, metrics},
+    };
+    let mut failures = Vec::new();
+    for label in &layout.labels {
+        let serif = !matches!(label.kind, LabelKind::Star(_));
+        let spaced = matches!(label.kind, LabelKind::Constellation(_));
+        let (advance, b) = metrics(
+            &label.text,
+            if serif { Font::Spectral } else { Font::Inter },
+            label.font_size,
+            if spaced {
+                crate::layout::text::LETTER_SPACING * label.font_size
+            } else {
+                0.
+            },
+        );
+        let cx = (label.rect.x0 + label.rect.x1) / 2.;
+        let cy = (label.rect.y0 + label.rect.y1) / 2.;
+        let ink = Rect {
+            x0: cx - advance / 2. + b[0],
+            y0: cy + 0.35 * label.font_size - b[3],
+            x1: cx - advance / 2. + b[2],
+            y1: cy + 0.35 * label.font_size - b[1],
+        }
+        .inflate(1.5);
+        if label.font_size < 10. || !label.rect.contains_rect(&ink) {
+            failures.push(label.text.clone());
+        }
+    }
+    check(
+        "shaped text fits its clearance box and 10px size floor",
+        failures.is_empty(),
+        format!("{} invalid label bounds", failures.len()),
+    )
+}
+
 fn label_overlaps(model: &SkyModel, layout: &Layout) -> Check {
     let obstacles = Obstacles::from_layout(model, layout);
     let rects: Vec<Rect> = layout.labels.iter().map(|l| l.rect).collect();
@@ -328,6 +367,7 @@ pub fn hard_checks(model: &SkyModel, layout: &Layout) -> Vec<Check> {
     if checks.iter().all(|c| c.passed) || layout.positions.len() == model.stars.len() {
         checks.extend([
             label_overlaps(model, layout),
+            label_typography(layout),
             name_ownership(layout),
             balance(layout),
             finite(layout),
