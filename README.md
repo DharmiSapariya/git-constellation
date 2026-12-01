@@ -4,18 +4,18 @@
 
 # git-constellation
 
-A Rust CLI that turns public GitHub activity into an illustrated sky. Repositories become stars, languages become constellations, and the Milky Way brightens around weeks with more commits.
+Your GitHub profile already has a calendar. **git-constellation gives it a sky.** A repository you keep returning to can shine brighter over time. Repos in the same language gather into constellations. Look behind them and you can trace the past year across the Milky Way.
 
-[Quick start](#quick-start) · [Read the sky](#read-the-sky) · [Themes](#themes) · [Use your GitHub activity](#use-your-github-activity) · [Add it to your profile](#add-it-to-your-profile) · [Command reference](#command-reference)
+[Explore the sky](#read-the-sky) · [Render your first sky](#quick-start) · [Use your GitHub activity](#use-your-github-activity) · [Add it to your profile](#add-it-to-your-profile) · [Command reference](#command-reference)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/readme/paper-still.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/midnight-still.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/paper.svg">
-  <img src="docs/readme/midnight.svg" width="100%" alt="Sample sky with repository stars, five constellations, a diagonal Milky Way and a moon in the upper right">
+  <img src="docs/readme/midnight.svg" width="100%" alt="An illustrated full sky with repository stars, five named constellations, a diagonal Milky Way and a smiling moon">
 </picture>
 
-<sub>Rendered from the included synthetic activity snapshot. The animated SVG uses the same renderer as the CLI.</sub>
+<sub>An illustrated sky with fictional repository names. The renderer draws the artwork and animates the stars and background.</sub>
 
 ## Quick start
 
@@ -34,6 +34,11 @@ constel --help
 
 ## Read the sky
 
+<img src="docs/readme/field-key.svg" width="100%" alt="Four ways to read the sky. Repository stars, language lines, weekly commits and the streak moon.">
+
+Start with a name such as *The Little Crab* and follow its connecting lines. Each point represents one repository. Then look behind the lines. The bright band cuts across the field and tracks weekly activity, so it tells a different story from the size of any single star.
+
+
 | What you see | What it means |
 | --- | --- |
 | A bright star | A repository ranked by GitHub stars, attributed commits and push recency |
@@ -44,11 +49,35 @@ constel --help
 | A dotted ring or orbiting dot | A recent push or a fork count, depending on the marker |
 | A ring marked *first light* | The oldest original repository in the sky |
 
-<img src="docs/dictionary.svg" width="100%" alt="Illustrated legend showing star sizes, language colours, moon phases and repository activity markers">
+### Why one star shines brighter
 
-The layout uses a seed derived from the username. With the same snapshot and options, repeated SVG renders produce the same bytes. Spectral Italic and Inter are drawn as shared SVG glyph paths. The animated images contain their own artwork and motion styles.
+A repository's score combines GitHub stars, commits attributed to you in the snapshot window, and how recently the repo was pushed:
+
+```text
+score = ln(1 + GitHub stars) + 0.6 × ln(1 + attributed commits) + push recency bonus
+```
+
+The logarithm keeps very popular repositories from overwhelming the scene. The renderer limits the brightest tiers and places labels where they have clearance from lines and stars. If the field gets crowded, some labels are omitted. Use `constel stats` to see how many stars were drawn and `constel explain` to inspect a repo's score and selection.
+
+### From activity to artwork
+
+| Stage | What happens |
+| --- | --- |
+| Capture | Fetch public activity into an `activity.json` file, or start with an existing snapshot. |
+| Score | Rank repositories, group their primary languages, and calculate the recent activity and streak. |
+| Lay out | Seed the scene from the username. Place related stars near one another and reserve room for the moon and labels. |
+| Draw | Render the sky and outline its labels in Spectral Italic and Inter. |
+| Export | Save a self-contained animated SVG, a still PNG, or a GIF. |
+
+Use the same snapshot and settings to reproduce the same SVG. Use `--seed` when you want to explore a different arrangement with the same activity data.
 
 ## Themes
+
+**Midnight** is the default. **Paper** brings the same layout to a cream background with inked outlines. **Dusk**, **Aurora**, and **Sakura** shift the sky toward rose, teal, and soft pink. **Mono** keeps the constellation readable in grayscale.
+
+<details>
+<summary>Browse all six animated SVG themes</summary>
+
 
 <table>
   <tr>
@@ -64,6 +93,8 @@ The layout uses a seed derived from the username. With the same snapshot and opt
     <td><a href="docs/readme/mono.svg"><img src="docs/readme/mono.svg" alt="Mono theme with a grayscale constellation"></a><br><strong>Mono</strong></td>
   </tr>
 </table>
+
+</details>
 
 Set a theme with `--theme aurora`. Use `--static` for a still SVG or single-frame GIF. Animated SVGs honour the viewer’s reduced-motion preference.
 
@@ -108,14 +139,37 @@ After the first successful run, add this block to the profile README:
 | View a live local preview | `constel preview --from-file activity.json --port 0` |
 | Generate starter files | `constel init --dir first-sky` |
 
-<details>
-<summary>See the social card</summary>
+## Export and customize
 
-<img src="docs/readme/card.svg" width="100%" alt="Sample constellation social card with a footer showing the username, 22 stars, five constellations and a 12-day streak">
+```sh
+# A still for documents or slides
+constel render --from-file activity.json --static --out sky-still.svg
+
+# A PNG for sharing
+constel render --from-file activity.json --format png --out sky.png
+
+# A smaller animated loop for apps that accept GIF
+constel render --from-file activity.json --format gif --scale 0.5 --out sky.gif
+
+# A dated reconstruction from the activity recorded in the snapshot
+constel timelapse --from-file activity.json --frames 12 --scale 0.5 --out year.gif
+```
+
+Common switches include `--labels none|major|all`, `--include-forks`, and `--no-faces`. Put shared defaults such as theme and viewport dimensions in `constellation.toml`. Preview reloads when the snapshot or config changes. Run it with `--port 0` to let the operating system choose an available port.
+
+<details>
+<summary>Troubleshooting</summary>
+
+- **I want a sky without credentials.** Use the included fixture or an existing `activity.json` with `--from-file`.
+- **My streak differs from GitHub’s calendar.** Live acquisition counts linked-author commits reachable from the default branches of publicly owned repositories in the UTC window. GitHub’s calendar covers other activity too.
+- **A repository or label is missing.** Check the selection using `constel explain`. Filters and the star limit affect which repositories appear. Label placement also depends on available space.
+- **GitHub shows a broken image.** Verify the image file exists on the branch used by your README and that the relative path matches its exact spelling. For scheduled updates, check the first workflow run and its publish job.
+- **An animated SVG appears still.** The renderer honours reduced motion. A PNG is always still. Open the animated SVG directly in a browser or export a GIF when your viewer needs one.
+- **GIF export hits a size limit.** Lower `--scale` or request fewer timelapse frames.
 
 </details>
 
-For PNG or GIF output, add `--format png` or `--format gif` to `render`, and give the output the corresponding extension. For configuration and export limits, see the [getting-started guide](docs/getting-started.md).
+Find the full data contract, export limits, and configuration guidance in the [getting-started guide](docs/getting-started.md).
 
 ## Project status
 

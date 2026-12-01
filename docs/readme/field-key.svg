@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 334" role="img" aria-labelledby="title desc">
+<title id="title">The four layers of a GitHub constellation</title>
+<desc id="desc">Repositories become stars, languages connect stars, commits light the Milky Way, and the moon shows the current streak.</desc>
+<defs>
+  <linearGradient id="card" x2="0%" y2="100%"><stop stop-color="#201f39"/><stop offset="1" stop-color="#16182e"/></linearGradient>
+  <linearGradient id="trail"><stop stop-color="#a89aef" stop-opacity="0"/><stop offset=".6" stop-color="#b7aeff"/><stop offset="1" stop-color="#f9dbac"/></linearGradient>
+  <path id="spark" d="M0 -16Q2 -2 16 0Q2 2 0 16Q-2 2 -16 0Q-2 -2 0 -16Z"/>
+</defs>
+<rect width="960" height="334" rx="18" fill="#101325"/>
+<g fill="url(#card)" stroke="#36334f">
+  <rect x="20" y="20" width="450" height="137" rx="13"/><rect x="490" y="20" width="450" height="137" rx="13"/>
+  <rect x="20" y="177" width="450" height="137" rx="13"/><rect x="490" y="177" width="450" height="137" rx="13"/>
+</g>
+<g font-family="system-ui,sans-serif" font-weight="650" font-size="23" fill="#f6ecfa">
+  <text x="126" y="77">Every star is a repository</text><text x="596" y="77">Languages draw the lines</text>
+  <text x="126" y="234">Commits light the band</text><text x="596" y="234">The moon keeps your streak</text>
+</g>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#d2c7e3">
+  <text x="126" y="108">Stars, commits and recency set the size.</text><text x="596" y="108">Related repositories share a constellation.</text>
+  <text x="126" y="265">Busier weeks leave a brighter trace.</text><text x="596" y="265">Its phase follows consecutive active days.</text>
+</g>
+<g fill="#ffdcab"><use href="#spark" x="73" y="86"/><circle cx="73" cy="86" r="28" stroke="#ac92df" fill="none" stroke-dasharray="2 4"/></g>
+<path d="M529 104L547 63L573 97Z" fill="none" stroke="#aa9de4" stroke-width="1.5"/>
+<g fill="#c4b7fa"><circle cx="529" cy="104" r="4"/><circle cx="547" cy="63" r="5"/><circle cx="573" cy="97" r="3"/></g>
+<path d="M44 265Q68 251 103 223" stroke="url(#trail)" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M559 221a26 26 0 1 0 13 42a27 27 0 0 1-13-42Z" fill="#f1d9f0"/>
+</svg>
